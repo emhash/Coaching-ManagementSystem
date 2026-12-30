@@ -1,0 +1,4 @@
+{% extends "users/auth_base.html" %}{% block title %}{{ role_label }} অ্যাকাউন্ট{% endblock %}
+{% block content %}<h1>{{ role_label }} অ্যাকাউন্ট খুলুন</h1>
+<form method="post" novalidate>{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">অ্যাকাউন্ট খুলুন</button></form>
+<p style="margin-top:1.25rem"><a href="{% url 'users:choose_role' %}">অন্য ধরনের অ্যাকাউন্ট</a></p>{% endblock %}

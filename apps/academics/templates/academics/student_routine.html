@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}রুটিন{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="রুটিন" %}
+<div class="box">{% include "academics/routine_table.html" %}</div>
+{% endblock %}

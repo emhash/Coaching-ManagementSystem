@@ -1,0 +1,5 @@
+{% extends "users/auth_base.html" %}{% block title %}লগইন{% endblock %}
+{% block content %}<h1>লগইন করুন</h1>
+<form method="post" novalidate>{% csrf_token %}{% form_fields form %}<input type="hidden" name="next" value="{{ next }}"><button class="btn" type="submit">লগইন</button></form>
+<p style="margin-top:1.25rem">অ্যাকাউন্ট নেই? <a href="{% url 'users:choose_role' %}">নতুন অ্যাকাউন্ট খুলুন</a></p>
+<p class="muted">পাসওয়ার্ড ভুলে গেলে অফিসে বলুন{% if site.phone %}: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% endif %}</p>{% endblock %}

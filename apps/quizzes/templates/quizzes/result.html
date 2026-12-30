@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ quiz }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ quiz }}</h1><div class="actions"><a class="btn btn-plain" href="{% url 'quizzes:student_list' attempt.student_id %}">সব কুইজ</a></div></div>
+<dl class="figures"><div><dt>তোমার নম্বর</dt><dd>{{ attempt.score|number }}/{{ quiz.total_marks|bn }}</dd></div></dl>
+{% if show_answers %}<section class="box"><h2>সঠিক উত্তর</h2>{% for row in review %}<div style="padding:.75rem 0;border-top:1px solid var(--line)"><strong>{{ forloop.counter|bn }}. {{ row.question.text }}</strong><div class="omr-choices">{% for letter, c in row.question.lettered_choices %}<label class="bubble{% if c.is_correct %} right{% elif c.pk == row.chosen %} wrong{% endif %}"><input type="radio" disabled{% if c.pk == row.chosen %} checked{% endif %}><span class="bubble-mark">{{ letter }}</span>{{ c.text }}</label>{% endfor %}</div></div>{% endfor %}</section>
+{% else %}<p class="muted" style="margin-top:1rem">সঠিক উত্তর দেখা যাবে {{ quiz.ends_at|date:"j F"|bn }} {{ quiz.ends_at|localclock }} এর পরে, সবার পরীক্ষা শেষ হলে।</p>{% endif %}
+{% endblock %}

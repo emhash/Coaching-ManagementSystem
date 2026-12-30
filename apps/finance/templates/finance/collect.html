@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}টাকা নিন{% endblock %}
+{% block content %}
+<div class="page-head"><h1>টাকা নিন</h1></div>
+<div class="columns"><section class="box"><h2>{{ invoice.student }}</h2><dl class="pairs"><dt>ফি</dt><dd>{{ invoice|bn }}</dd><dt>মোট</dt><dd>{{ invoice.payable|money }}</dd><dt>দেওয়া</dt><dd>{{ invoice.paid|money }}</dd><dt>বাকি</dt><dd>{{ invoice.due|money }}</dd></dl></section>
+<section class="box">{% if invoice.due > 0 %}<form method="post" novalidate>{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">টাকা জমা করুন</button></form>{% else %}<p>এই ফি পুরো পরিশোধ হয়ে গেছে।</p>{% endif %}</section></div>
+{% endblock %}

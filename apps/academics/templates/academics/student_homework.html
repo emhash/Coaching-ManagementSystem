@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}বাড়ির কাজ{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="বাড়ির কাজ" %}
+<div class="box">{% if items %}<ul class="rows">{% for row in items %}<li><div class="grow"><strong>{{ row.homework.title }}</strong><small>{{ row.homework.subject }}, জমা {{ row.homework.due_date|date:"j F"|bn }}</small></div>{% if row.submission.is_checked %}<span class="badge good">দেখা হয়েছে</span>{% elif row.submission %}<span class="badge good">জমা দিয়েছে</span>{% elif row.homework.is_open %}<span class="badge wait">বাকি</span>{% else %}<span class="badge bad">জমা হয়নি</span>{% endif %}<a class="btn btn-plain btn-small" href="{% url 'academics:homework_detail' student.pk row.homework.pk %}">দেখো</a></li>{% endfor %}</ul>{% else %}{% empty_state "এখনো কোনো বাড়ির কাজ নেই।" "notebook-pen" %}{% endif %}</div>
+{% endblock %}

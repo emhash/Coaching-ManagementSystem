@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}নতুন ভর্তি{% endblock %}
+{% block content %}
+<div class="page-head"><h1>নতুন ভর্তি</h1></div>
+<form class="box narrow" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">ভর্তি করুন</button><p class="help">সংরক্ষণের পর লগইনের পাসওয়ার্ড একবার দেখানো হবে।</p></form>
+{% endblock %}

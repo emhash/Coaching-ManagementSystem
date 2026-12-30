@@ -1,0 +1,1 @@
+<a class="brand" href="{% url 'website:home' %}">{% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.name }}">{% else %}<span><strong>{{ site.short_name }}</strong><span>{{ site.name }}</span></span>{% endif %}</a>

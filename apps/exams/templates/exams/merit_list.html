@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}মেধাতালিকা{% endblock %}
+{% block content %}
+<div class="page-head"><h1>মেধাতালিকা</h1><div class="actions"><button class="btn btn-plain" type="button" data-print>{% icon "printer" %} প্রিন্ট</button></div></div>
+<form class="filters no-print" method="get">{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}<button class="btn" type="submit">দেখুন</button></form>
+{% if rows is not None %}<div class="box">{% if rows %}<h2>{{ exam }}</h2><div class="table-wrap"><table class="table-cards"><thead><tr><th>নাম</th><th>স্থান</th><th>ব্যাচ</th><th>মোট নম্বর</th><th>জিপিএ</th><th>ফেল</th></tr></thead><tbody>{% for row in rows %}<tr><td data-label="নাম"><a href="{% url 'exams:report_card' row.student.pk exam.pk %}">{{ row.student }}</a></td><td data-label="স্থান">{{ row.position|bn }}</td><td data-label="ব্যাচ">{{ row.student.batch.name|default:"–" }}</td><td data-label="মোট নম্বর">{{ row.total|number }}</td><td data-label="জিপিএ">{{ row.gpa|bn }}</td><td data-label="ফেল">{% if row.failed %}{{ row.failed|bn }} বিষয়{% else %}–{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}{% empty_state "এই পরীক্ষায় এই শ্রেণির নম্বর এখনো দেওয়া হয়নি।" "trophy" %}{% endif %}</div>{% endif %}
+{% endblock %}

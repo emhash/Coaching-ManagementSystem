@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}রসিদ{% endblock %}
+{% block content %}
+<div class="page-head"><h1>রসিদ</h1><div class="actions"><a class="btn btn-plain" href="{% url 'finance:student_fees' payment.invoice.student_id %}">সব ফি</a><button class="btn btn-plain" type="button" data-print>{% icon "printer" %} প্রিন্ট</button></div></div>
+<article class="paper"><header class="paper-head"><h2>{{ site.name }}</h2><p>{{ site.address }}</p></header><dl class="pairs"><dt>রসিদ নং</dt><dd>{{ payment.receipt_no }}</dd><dt>তারিখ</dt><dd>{{ payment.paid_on|date:"j F Y"|bn }}</dd><dt>শিক্ষার্থী</dt><dd>{{ payment.invoice.student }} ({{ payment.invoice.student.student_id|bn }})</dd><dt>খাত</dt><dd>{{ payment.invoice|bn }}</dd><dt>টাকা</dt><dd>{{ payment.amount|money }}</dd><dt>মাধ্যম</dt><dd>{{ payment.get_method_display }}{% if payment.reference %}, {{ payment.reference }}{% endif %}</dd><dt>এই ফিতে বাকি</dt><dd>{{ balance|money }}</dd>{% if payment.received_by %}<dt>গ্রহণ করেছেন</dt><dd>{{ payment.received_by.display_name }}</dd>{% endif %}</dl></article>
+{% endblock %}

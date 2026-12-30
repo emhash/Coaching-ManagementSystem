@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আমার রুটিন{% endblock %}
+{% block content %}
+<div class="page-head"><h1>আমার রুটিন</h1><div class="actions"><button class="btn btn-plain" type="button" data-print>{% icon "printer" %} প্রিন্ট</button></div></div>
+<div class="box">{% include "academics/routine_table.html" with show_class=True %}</div>
+{% endblock %}

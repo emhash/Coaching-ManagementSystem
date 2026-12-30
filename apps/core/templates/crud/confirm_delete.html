@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<form class="box narrow stack" method="post">{% csrf_token %}
+  <p><strong>{{ object }}</strong> স্থায়ীভাবে মুছে যাবে। এটি আর ফেরত আনা যাবে না।</p>
+  <button class="btn btn-danger" type="submit">{% icon "trash-2" %} মুছে ফেলুন</button>
+  <a class="btn btn-plain" href="{{ list_url }}">না, থাক</a>
+</form>
+{% endblock %}

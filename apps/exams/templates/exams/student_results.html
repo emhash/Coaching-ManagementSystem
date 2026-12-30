@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}ফলাফল{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="ফলাফল" %}
+<section class="box"><h2>প্রকাশিত ফল</h2>{% if results %}<ul class="rows">{% for r in results %}<li><div class="grow"><strong>{{ r.exam }}</strong><small>{{ r.total|number }} / {{ r.full|bn }}, {{ r.candidates|bn }} জনে {{ r.position|bn }} নম্বর স্থান</small></div><span class="badge {% if r.passed %}good{% else %}bad{% endif %}">জিপিএ {{ r.gpa|bn }}</span><a class="btn btn-plain btn-small" href="{% url 'exams:report_card' student.pk r.exam.pk %}">মার্কশিট</a></li>{% endfor %}</ul>{% else %}{% empty_state "এখনো কোনো ফল প্রকাশ হয়নি।" "trophy" %}{% endif %}</section>
+<section class="box"><h2>পরীক্ষার রুটিন</h2>{% if schedules %}<ul class="rows">{% for s in schedules %}<li><div class="grow">{{ s.title }}</div><a class="btn btn-plain btn-small" href="{% url 'exams:schedule_download' s.pk %}">{% icon "download" %} ডাউনলোড</a></li>{% endfor %}</ul>{% else %}{% empty_state "কোনো পরীক্ষার রুটিন নেই।" "calendar" %}{% endif %}</section>
+{% endblock %}

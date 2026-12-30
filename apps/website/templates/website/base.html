@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/site.css' %}">{% endblock %}
+{% block body %}
+<header class="site-head"><div class="wrap">
+  {% include "website/brand.html" %}
+  <button class="site-menu-btn" type="button" data-toggle-menu="site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="মেনু">{% icon "menu" %}</button>
+  <nav class="site-nav" id="site-nav">
+    <a href="{% url 'website:home' %}#classes">শ্রেণি ও বিষয়</a>
+    <a href="{% url 'website:home' %}#services">যা যা পাবে</a>
+    <a href="{% url 'website:posts' %}">খবর</a>
+    {% if user.is_authenticated %}<a class="btn" href="{% url 'dashboard:home' %}">আমার প্যানেল</a>
+    {% else %}<a href="{% url 'users:login' %}">লগইন</a><a class="btn" href="{% url 'website:home' %}#admission">ভর্তির তথ্য</a>{% endif %}
+  </nav>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-foot"><div class="wrap">
+  <div><strong>{{ site.name }}</strong>{% if site.address %}<p>{{ site.address }}</p>{% endif %}</div>
+  <div>{% if site.phone %}<p><a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a></p>{% endif %}{% if site.facebook_url %}<p><a href="{{ site.facebook_url }}" rel="noopener">ফেসবুক পেজ</a></p>{% endif %}</div>
+</div></footer>
+{% if site.phone %}<div class="call-bar"><a class="btn" href="tel:{{ site.phone }}">{% icon "phone" %} ফোন করুন</a><a class="btn btn-plain" href="{% url 'website:home' %}#admission">ভর্তির ফর্ম</a></div>{% endif %}
+{% endblock %}

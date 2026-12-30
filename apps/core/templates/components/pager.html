@@ -1,0 +1,7 @@
+{% if is_paginated %}
+<nav class="pager" aria-label="পাতা">
+  {% if page_obj.has_previous %}<a class="btn btn-plain btn-small" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">আগের</a>{% endif %}
+  <span>{{ page_obj.number|bn }} / {{ page_obj.paginator.num_pages|bn }}</span>
+  {% if page_obj.has_next %}<a class="btn btn-plain btn-small" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">পরের</a>{% endif %}
+</nav>
+{% endif %}

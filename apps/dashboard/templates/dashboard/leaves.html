@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}ছুটির আবেদন{% endblock %}
+{% block content %}
+<div class="page-head"><h1>ছুটির আবেদন</h1></div>
+<div class="box">{% if leaves %}<ul class="rows">{% for leave in leaves %}<li style="flex-wrap:wrap"><div class="grow"><strong>{{ leave.teacher }}</strong>: {{ leave.reason }}<small>{% if leave.start_date %}{{ leave.start_date|date:"j F"|bn }} থেকে {{ leave.end_date|date:"j F Y"|bn }}{% endif %}</small>{% if leave.details %}<p class="prose">{{ leave.details }}</p>{% endif %}{% if leave.attachment %}<a href="{% url 'communication:leave_file' leave.pk %}">কাগজপত্র</a>{% endif %}</div>
+{% if leave.status == "pending" %}<form method="post" action="{% url 'communication:leave_decide' leave.pk %}">{% csrf_token %}<button class="btn btn-small" name="decision" value="approved">মঞ্জুর</button> <button class="btn btn-plain btn-small" name="decision" value="rejected">নামঞ্জুর</button></form>{% else %}<span class="badge {{ leave.badge.0 }}">{{ leave.badge.1 }}</span>{% endif %}</li>{% endfor %}</ul>{% include "components/pager.html" %}{% else %}{% empty_state "কোনো ছুটির আবেদন নেই।" "calendar-off" %}{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আজকের দিন{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ student }}</h1><p class="muted">{{ today|date:"l, j F Y"|bn }}</p></div></div>
+{% include "dashboard/snapshot.html" with s=snap show_due=True %}
+<div class="columns"><section class="box"><h2>আজকের ক্লাস</h2>{% include "dashboard/class_rows.html" %}</section>
+<section class="box"><h2>যা করতে হবে</h2>{% include "dashboard/student_todo.html" with is_self_page=True %}</section></div>
+<section class="box"><div class="box-head"><h2>নোটিশ</h2><a href="{% url 'communication:notices' %}">সব দেখো</a></div>{% include "dashboard/notice_rows.html" %}</section>
+{% endblock %}

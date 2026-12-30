@@ -1,0 +1,1 @@
+{% if notices %}<ul class="rows">{% for notice in notices %}<li><div class="grow"><strong>{{ notice.title }}</strong>{% if notice.body %}<p class="prose">{{ notice.body|truncatechars:160 }}</p>{% endif %}<small>{{ notice.created_at|date:"j F"|bn }}</small></div></li>{% endfor %}</ul>{% else %}{% empty_state "নতুন কোনো নোটিশ নেই।" "megaphone" %}{% endif %}

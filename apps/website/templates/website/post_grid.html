@@ -1,0 +1,1 @@
+<div class="posts">{% for post in posts %}<a href="{{ post.get_absolute_url }}">{% if post.cover %}<img src="{{ post.cover.url }}" alt="" loading="lazy">{% endif %}<time datetime="{{ post.published_on|date:'Y-m-d' }}">{{ post.published_on|date:"j F Y"|bn }}</time><h3>{{ post.title }}</h3>{% if post.summary %}<p class="muted">{{ post.summary }}</p>{% endif %}</a>{% endfor %}</div>

@@ -1,0 +1,4 @@
+{% if homework or quizzes %}<ul class="rows">
+{% for quiz in quizzes %}<li>{% icon "circle-check" %}<div class="grow"><strong>{{ quiz.title }}</strong><small>কুইজ, {{ quiz.subject }}, {{ quiz.duration_minutes|bn }} মিনিট</small></div>{% if is_self_page %}<a class="btn btn-small" href="{% url 'quizzes:take' quiz.pk %}">শুরু</a>{% endif %}</li>{% endfor %}
+{% for hw in homework %}<li>{% icon "notebook-pen" %}<div class="grow"><strong>{{ hw.title }}</strong><small>{{ hw.subject }}, জমা {{ hw.due_date|date:"j F"|bn }}</small></div><a class="btn btn-plain btn-small" href="{% url 'academics:homework_detail' student.pk hw.pk %}">দেখো</a></li>{% endfor %}
+</ul>{% else %}{% empty_state "সব কাজ শেষ। নতুন কিছু দিলে এখানে দেখাবে।" "circle-check" %}{% endif %}

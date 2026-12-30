@@ -1,0 +1,62 @@
+{% extends "website/base.html" %}{% load static %}
+{% block title %}{{ site.name }}{% endblock %}{% block title_suffix %}{% endblock %}
+{% block meta %}<meta name="description" content="{{ site.intro|truncatechars:155 }}">
+  <meta property="og:title" content="{{ site.name }}"><meta property="og:description" content="{{ site.intro|truncatechars:155 }}">{% endblock %}
+{% block js %}<script src="{% static 'js/quiz.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% if notices %}<div class="notice-strip"><ul class="wrap">{% for notice in notices %}<li><strong>{{ notice.title }}</strong>{% if notice.body %} {{ notice.body|truncatechars:140 }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>{{ site.headline }}</h1>
+    {% if site.intro %}<p class="intro">{{ site.intro }}</p>{% endif %}
+    <div class="cta"><a class="btn" href="#admission">{% if site.trial_days %}{{ site.trial_days|bn }} দিন ফ্রি ক্লাস করুন{% else %}ভর্তির তথ্য নিন{% endif %}</a>
+    {% if site.phone %}<a class="btn btn-plain" href="tel:{{ site.phone }}">{% icon "phone" %} {{ site.phone|bn }}</a>{% endif %}</div>
+  </div>
+  {% if sample_quiz %}
+  <form class="sheet" data-sample-quiz autocomplete="off">
+    <div class="sheet-head"><h2>{{ sample_quiz.title }}</h2><span>বৃত্ত ভরাট করো</span></div>
+    {% for question in sample_quiz.questions.all %}
+    <fieldset class="omr-question"><legend>{{ forloop.counter|bn }}. {{ question.text }}</legend>
+      <div class="omr-choices">{% for letter, choice in question.lettered_choices %}
+        <label class="bubble"><input type="radio" name="q{{ question.pk }}"{% if choice.is_correct %} data-correct{% endif %}><span class="bubble-mark">{{ letter }}</span>{{ choice.text }}</label>{% endfor %}</div>
+    </fieldset>{% endfor %}
+    <button class="btn" type="submit">খাতা দেখো</button><button class="btn btn-plain" type="reset" hidden>আবার চেষ্টা করো</button>
+    <p class="sheet-result" role="status"></p>
+  </form>{% endif %}
+</div></section>
+{% if services %}<section class="section" id="services"><div class="wrap split">
+  <div><h2>আমাদের ব্যাচে যা যা থাকছে</h2></div>
+  <ul class="service-list">{% for service in services %}<li><h3>{{ service.title }}</h3>{% if service.description %}<p>{{ service.description }}</p>{% endif %}</li>{% endfor %}</ul>
+</div></section>{% endif %}
+{% if class_levels %}<section class="section" id="classes"><div class="wrap">
+  <h2>কোন শ্রেণিতে কী পড়ানো হয়</h2>
+  <table class="class-table"><thead><tr><th>শ্রেণি</th><th>বিষয়</th>{% if site.show_fees %}<th>মাসিক বেতন</th>{% endif %}</tr></thead>
+  <tbody>{% for level in class_levels %}<tr><th scope="row">{{ level }}</th><td>{% for subject in level.subjects.all %}{{ subject }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>{% if site.show_fees %}<td>{% if level.monthly_fee %}{{ level.monthly_fee|money }}{% else %}অফিসে জানুন{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+</div></section>{% endif %}
+{% if site.trial_days %}<section class="section trial"><div class="wrap">
+  <div><h2>আগে ক্লাস করে দেখো, পরে সিদ্ধান্ত</h2><p class="lead">ভর্তির তারিখ থেকে প্রথম {{ site.trial_days|bn }} দিন ফ্রি যাচাই ক্লাস।</p></div>
+  <ol class="trial-days" aria-hidden="true">{% for day in trial_range %}<li>{{ day|bn }}</li>{% endfor %}</ol>
+</div></section>{% endif %}
+{% if teachers %}<section class="section"><div class="wrap"><h2>যাঁরা পড়ান</h2>
+  <ul class="people">{% for teacher in teachers %}<li>{% avatar teacher %}<div><strong>{{ teacher.name }}</strong><br><span class="muted">{{ teacher.qualification|default:teacher.get_background_display }}</span></div></li>{% endfor %}</ul>
+</div></section>{% endif %}
+{% if reviews %}<section class="section"><div class="wrap"><h2>শিক্ষার্থীরা যা বলে</h2>
+  <div class="quotes">{% for review in reviews %}<blockquote><p>{{ review.comment }}</p><footer>{{ review.student.name }}, {{ review.student.class_level }}</footer></blockquote>{% endfor %}</div>
+</div></section>{% endif %}
+{% if posts %}<section class="section"><div class="wrap"><h2>খবর ও আয়োজন</h2>{% include "website/post_grid.html" %}</div></section>{% endif %}
+<section class="section" id="admission"><div class="wrap admission">
+  <div><h2>ভর্তির জন্য যোগাযোগ</h2><p class="lead">নম্বর দিয়ে রাখুন, অফিস থেকে ফোন করে সময় ও ব্যাচ জানানো হবে।</p>
+    <ul class="contact-list">
+      {% if site.phone %}<li>{% icon "phone" %}<div><a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% if site.whatsapp %}<br><a href="https://wa.me/88{{ site.whatsapp }}" rel="noopener">হোয়াটসঅ্যাপে লিখুন</a>{% endif %}</div></li>{% endif %}
+      {% if site.address %}<li>{% icon "map-pin" %}<div>{{ site.address }}{% if site.map_url %}<br><a href="{{ site.map_url }}" rel="noopener">ম্যাপে দেখুন</a>{% endif %}</div></li>{% endif %}
+      {% if site.office_hours %}<li>{% icon "clock" %}<div>{{ site.office_hours }}</div></li>{% endif %}
+      {% if site.email %}<li>{% icon "mail" %}<div><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></li>{% endif %}
+    </ul></div>
+  <form method="post" action="{% url 'website:home' %}#admission" novalidate>{% csrf_token %}
+    {% include "components/messages.html" %}
+    {% for field in form %}{% if field.name == "website" %}<div class="trap" aria-hidden="true"><label>এই ঘর খালি রাখুন {{ field }}</label></div>
+    {% else %}<div class="field{% if field.errors %} has-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="optional">(ঐচ্ছিক)</span>{% endif %}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endif %}{% endfor %}
+    <button class="btn" type="submit">ফোন করতে বলুন</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আইডি কার্ড{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="আইডি কার্ড" %}
+<div class="stack"><article class="id-card"><header><strong>{{ site.name }}</strong>শিক্ষার্থী পরিচয়পত্র</header><div class="body">{% avatar student "large" %}<h2>{{ student }}</h2><dl class="pairs"><dt>আইডি</dt><dd>{{ student.student_id }}</dd><dt>শ্রেণি</dt><dd>{{ student.class_level }}</dd><dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd><dt>অভিভাবক</dt><dd>{{ student.guardian_phone|bn }}</dd></dl></div><footer>{{ site.address }}{% if site.phone %}<br>{{ site.phone|bn }}{% endif %}</footer></article>
+<button class="btn btn-plain no-print" type="button" data-print>{% icon "printer" %} প্রিন্ট</button></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% block title %}মার্কশিট{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="মার্কশিট" %}
+<div class="stack"><article class="paper"><header class="paper-head"><h2>{{ site.name }}</h2><p>{{ card.exam }}{% if card.exam.date %}, {{ card.exam.date|date:"j F Y"|bn }}{% endif %}</p></header>
+<dl class="pairs" style="margin-bottom:1rem"><dt>নাম</dt><dd>{{ student }}</dd><dt>আইডি</dt><dd>{{ student.student_id|bn }}</dd><dt>শ্রেণি</dt><dd>{{ student.class_level }}</dd></dl>
+<table><thead><tr><th>বিষয়</th><th class="num">নম্বর</th><th class="num">গ্রেড</th><th class="num">পয়েন্ট</th></tr></thead><tbody>{% for m in card.marks %}<tr><td>{{ m.subject }}</td><td class="num">{{ m.score|number }}/{{ card.exam.out_of|bn }}</td><td class="num">{{ m.letter }}</td><td class="num">{{ m.point|bn }}</td></tr>{% endfor %}</tbody></table>
+<dl class="figures" style="margin-top:1rem"><div><dt>মোট</dt><dd>{{ card.total|number }}/{{ card.full|bn }}</dd></div><div><dt>জিপিএ</dt><dd>{{ card.gpa|bn }}</dd></div><div><dt>গ্রেড</dt><dd>{{ card.letter }}</dd></div><div><dt>স্থান</dt><dd>{{ card.position|bn }}/{{ card.candidates|bn }}</dd></div></dl></article>
+<button class="btn btn-plain no-print" type="button" data-print>{% icon "printer" %} প্রিন্ট</button></div>
+{% endblock %}

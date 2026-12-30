@@ -1,0 +1,31 @@
+{% extends "layouts/base.html" %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/panel.css' %}">{% endblock %}
+{% block body_class %}panel{% endblock %}
+{% block body %}
+<div class="shell">
+  <nav class="sidebar" id="sidebar" aria-label="মেনু">
+    <a class="sidebar-brand" href="{% url 'dashboard:home' %}">{{ site.short_name }}</a>
+    {% for group in panel_menu %}
+    {% if group.title %}<h2>{{ group.title }}</h2>{% endif %}
+    <ul>{% for item in group.items %}<li><a class="item" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% icon item.icon %} {{ item.label }}{% if item.count %}<span class="count">{{ item.count|bn }}</span>{% endif %}</a></li>{% endfor %}</ul>
+    {% endfor %}
+  </nav>
+  <button class="backdrop" type="button" data-toggle-nav aria-label="মেনু বন্ধ করুন"></button>
+  <div>
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-toggle-nav aria-controls="sidebar" aria-expanded="false" aria-label="মেনু">{% icon "menu" %}</button>
+      <div class="who"><strong>{{ user.display_name }}</strong><small>{% if user.is_manager %}পরিচালক{% else %}{{ user.get_role_display }}{% endif %}</small></div>
+      <details class="account" data-menu>
+        <summary aria-label="আমার অ্যাকাউন্ট">{% if user.profile %}{% avatar user.profile %}{% else %}<span class="avatar">{% icon "user" %}</span>{% endif %}</summary>
+        <div class="account-menu">
+          {% if user.profile %}<a href="{% url 'users:profile' %}">{% icon "user" %} প্রোফাইল</a>{% endif %}
+          <a href="{% url 'users:password' %}">{% icon "lock" %} পাসওয়ার্ড বদলান</a>
+          <a href="{% url 'website:home' %}">{% icon "home" %} ওয়েবসাইট</a>
+          <form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button type="submit">{% icon "log-out" %} লগআউট</button></form>
+        </div>
+      </details>
+    </header>
+    <main class="main">{% include "components/messages.html" %}{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

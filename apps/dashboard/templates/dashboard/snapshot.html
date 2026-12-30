@@ -1,0 +1,6 @@
+<div class="figures">
+  <a href="{% url 'attendance:student' s.student.pk %}"><span class="label">এ মাসের হাজিরা</span><div class="value">{% if s.attendance.percent is None %}–{% else %}{{ s.attendance.percent|bn }}%{% endif %}</div></a>
+  <a href="{% url 'exams:student_results' s.student.pk %}"><span class="label">শেষ ফল</span><div class="value">{% if s.last_result %}{{ s.last_result.gpa|bn }} <small>({{ s.last_result.letter }})</small>{% else %}–{% endif %}</div></a>
+  <a href="{% url 'academics:student_homework' s.student.pk %}"><span class="label">বাকি বাড়ির কাজ</span><div class="value">{{ s.homework|length|bn }}টি</div></a>
+  {% if show_due %}<a href="{% url 'finance:student_fees' s.student.pk %}"><span class="label">বেতন বাকি</span><div class="value{% if s.due %} bad{% endif %}">{{ s.due|money }}</div></a>{% endif %}
+</div>

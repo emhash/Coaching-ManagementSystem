@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}বেতন{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="বেতন" %}
+<dl class="figures"><div><dt>মোট বাকি</dt><dd>{{ due|money }}</dd></div></dl>
+<section class="box">{% if invoices %}<div class="table-wrap"><table class="table-cards"><thead><tr><th>ফি</th><th>মোট</th><th>দেওয়া</th><th>বাকি</th><th>শেষ তারিখ</th><th>অবস্থা</th><th>রসিদ</th></tr></thead><tbody>{% for i in invoices %}<tr><td data-label="ফি">{{ i|bn }}</td><td data-label="মোট">{{ i.payable|money }}{% if i.discount %} <small class="muted">(ছাড় {{ i.discount|money }})</small>{% endif %}</td><td data-label="দেওয়া">{{ i.paid|money }}</td><td data-label="বাকি">{{ i.due|money }}</td><td data-label="শেষ তারিখ">{{ i.due_date|date:"j M Y"|bn }}</td><td data-label="অবস্থা"><span class="badge {{ i.status.0 }}">{{ i.status.1 }}</span></td><td data-label="রসিদ">{% for p in i.payments.all %}<a href="{% url 'finance:receipt' p.pk %}">{{ p.receipt_no }}</a> {% empty %}–{% endfor %}{% if user.is_manager and i.due > 0 %} <a class="btn btn-small" href="{% url 'finance:collect' i.pk %}">টাকা নিন</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}{% empty_state "এখনো কোনো ফি ধরা হয়নি।" "wallet" %}{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}
+{% block title %}হাজিরা{% endblock %}
+{% block content %}
+<div class="page-head"><h1>হাজিরা</h1></div>
+<form class="filters" method="get">{% for field in selector %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>{% endfor %}<button class="btn" type="submit">খাতা খুলুন</button></form>
+{% if register %}{% if register.students %}<form class="box" method="post">{% csrf_token %}{% if not register.already_saved %}<p class="muted">সবাইকে উপস্থিত ধরা আছে। যারা আসেনি শুধু তাদের বদলান, তারপর সংরক্ষণ করুন।</p>{% endif %}
+<ul class="rows">{% for student, field in register.rows %}<li style="flex-wrap:wrap">{% avatar student %}<div class="grow"><strong>{{ student }}</strong><small>{{ student.class_level }}, আইডি {{ student.student_id|bn }}</small></div><div class="options" role="group" aria-label="{{ student }}">{{ field }}</div></li>{% endfor %}</ul>
+{% if register.fields.notify %}<label class="check">{{ register.notify }}<span>{{ register.notify.label }}</span></label>{% endif %}
+<button class="btn" type="submit" style="margin-top:1rem">হাজিরা সংরক্ষণ করুন</button></form>{% else %}<div class="box">{% empty_state "এই ব্যাচে কোনো শিক্ষার্থী নেই।" "users" %}</div>{% endif %}{% endif %}
+{% endblock %}

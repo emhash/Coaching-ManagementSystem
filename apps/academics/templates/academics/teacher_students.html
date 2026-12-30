@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আমার শিক্ষার্থী{% endblock %}
+{% block content %}
+<div class="page-head"><h1>আমার শিক্ষার্থী</h1></div>
+<div class="box">{% if students %}<ul class="rows">{% for s in students %}<li>{% avatar s %}<div class="grow"><strong>{{ s }}</strong><small>{{ s.class_level }}, {{ s.batch.name }}, আইডি {{ s.student_id|bn }}</small></div>{% if s.needs_extra_care %}<span class="badge wait">এক্সট্রা ক্লাস</span>{% endif %}<a class="btn btn-plain btn-small" href="{% url 'dashboard:student_overview' s.pk %}">দেখুন</a></li>{% endfor %}</ul>{% else %}{% empty_state "রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের দেখা যাবে।" "users" %}{% endif %}</div>
+{% endblock %}

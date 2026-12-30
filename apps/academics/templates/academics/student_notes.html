@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}শিট ও নোট{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="শিট ও নোট" %}
+<div class="box">{% if notes %}<ul class="rows">{% for note in notes %}<li>{% icon "file-text" %}<div class="grow"><strong>{{ note.title }}</strong><small>{{ note.subject }}{% if note.teacher %}, {{ note.teacher }}{% endif %}, {{ note.created_at|date:"j F"|bn }}</small></div>{% if note.file %}<a class="btn btn-plain btn-small" href="{% url 'academics:note_download' note.pk %}">{% icon "download" %} ডাউনলোড</a>{% endif %}</li>{% endfor %}</ul>{% else %}{% empty_state "এখনো কোনো শিট দেওয়া হয়নি।" "file-text" %}{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}মাসের বেতন ধরুন{% endblock %}
+{% block content %}
+<div class="page-head"><h1>মাসের বেতন ধরুন</h1></div>
+<form class="box narrow" method="post" novalidate>{% csrf_token %}<p class="muted" style="margin-bottom:1rem">সব নিয়মিত শিক্ষার্থীর নামে শ্রেণি অনুযায়ী বেতন ধরা হবে, ছাড় থাকলে বাদ যাবে। একই মাসে দুবার চাপলেও দুবার ধরা হবে না।</p>{% form_fields form %}<button class="btn" type="submit">বেতন ধরুন</button></form>
+{% endblock %}

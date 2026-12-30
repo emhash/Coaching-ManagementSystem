@@ -1,0 +1,19 @@
+{% extends "layouts/panel.html" %}
+{% block title %}সারসংক্ষেপ{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>সারসংক্ষেপ</h1><p class="muted">{{ today|date:"l, j F Y"|bn }}</p></div><div class="actions"><a class="btn" href="{% url 'dashboard:admit' %}">{% icon "user-plus" %} নতুন ভর্তি</a><a class="btn btn-plain" href="{% url 'dashboard:invoice_list' %}">{% icon "hand-coins" %} বেতন নিন</a></div></div>
+<div class="figures">
+  <a href="{% url 'dashboard:student_list' %}"><span class="label">শিক্ষার্থী</span><div class="value">{{ student_count|bn }}</div></a>
+  <a href="{% url 'dashboard:teacher_list' %}"><span class="label">শিক্ষক</span><div class="value">{{ teacher_count|bn }}</div></a>
+  <a href="{% url 'attendance:register' %}"><span class="label">আজ উপস্থিত</span><div class="value">{% if today_attendance.percent is None %}–{% else %}{{ today_attendance.percent|bn }}%{% endif %}</div></a>
+  <a href="{% url 'finance:summary' %}"><span class="label">এ মাসে আদায়</span><div class="value">{{ money.income|money }}</div></a>
+  <a href="{% url 'finance:summary' %}"><span class="label">মোট বাকি</span><div class="value{% if due %} bad{% endif %}">{{ due|money }}</div></a>
+</div>
+{% if counts.pending or counts.leaves %}<section class="box"><h2>আপনার সিদ্ধান্তের অপেক্ষায়</h2><ul class="rows">
+{% if counts.pending %}<li><div class="grow">{{ counts.pending|bn }}টি নতুন অ্যাকাউন্ট অনুমোদন বাকি</div><a class="btn btn-small" href="{% url 'dashboard:approvals' %}">দেখুন</a></li>{% endif %}
+{% if counts.leaves %}<li><div class="grow">{{ counts.leaves|bn }}টি ছুটির আবেদন</div><a class="btn btn-small" href="{% url 'dashboard:leaves' %}">দেখুন</a></li>{% endif %}</ul></section>{% endif %}
+<div class="columns"><section class="box"><h2>আজকের ক্লাস</h2>{% include "dashboard/class_rows.html" with show_class=True show_teacher=True %}</section>
+<section class="box"><div class="box-head"><h2>ভর্তির আগ্রহ</h2><a href="{% url 'dashboard:enquiry_list' %}">সব দেখুন</a></div>{% if enquiries %}<ul class="rows">{% for e in enquiries %}<li><div class="grow"><strong>{{ e.name }}</strong><small>{{ e.class_level|default:"শ্রেণি জানা নেই" }}{% if e.trial_end %}, ফ্রি ক্লাস শেষ {{ e.trial_end|date:"j F"|bn }}{% endif %}</small></div><span class="badge {{ e.badge.0 }}">{{ e.badge.1 }}</span><a class="btn btn-plain btn-small" href="tel:{{ e.phone }}" aria-label="{{ e.name }} কে ফোন করুন">{% icon "phone" %}</a></li>{% endfor %}</ul>{% else %}{% empty_state "নতুন কেউ যোগাযোগ করেনি।" "phone" %}{% endif %}</section></div>
+<section class="box"><h2>ব্যাচে আসন</h2>{% if batches %}<ul class="rows">{% for row in batches %}<li><div class="grow"><strong>{{ row.batch.name }}</strong><small>{{ row.batch.shift }}{% if row.batch.is_extra_care %}, এক্সট্রা ক্লাস{% endif %}</small></div><span class="badge {% if row.left > 0 %}good{% else %}bad{% endif %}">{% if row.left > 0 %}{{ row.left|bn }}টি খালি{% else %}পূর্ণ{% endif %}</span></li>{% endfor %}</ul>{% else %}{% empty_state "আগে সেটআপ থেকে শিফট ও ব্যাচ তৈরি করুন।" "layout-grid" %}{% endif %}
+{% if extra_care_count %}<p class="muted" style="margin-top:.75rem"><a href="{% url 'dashboard:student_list' %}?needs_extra_care=True">{{ extra_care_count|bn }} জন</a> শিক্ষার্থীর এক্সট্রা ক্লাস দরকার।</p>{% endif %}</section>
+{% endblock %}

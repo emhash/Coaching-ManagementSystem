@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% block title %}সন্তানদের খবর{% endblock %}
+{% block content %}
+<div class="page-head"><h1>সন্তানদের খবর</h1></div>
+{% for s in children %}<section class="box"><div class="box-head"><h2>{{ s.student }} <span class="muted">({{ s.student.class_level }})</span></h2><a href="{% url 'dashboard:student_overview' s.student.pk %}">বিস্তারিত</a></div>{% include "dashboard/snapshot.html" with show_due=True %}</section>
+{% empty %}<div class="box">{% empty_state "এখনো কোনো সন্তান যুক্ত নেই। অফিসে শিক্ষার্থীর আইডি জানিয়ে যুক্ত করতে বলুন।" "users" %}</div>{% endfor %}
+<section class="box"><h2>নোটিশ</h2>{% include "dashboard/notice_rows.html" %}</section>
+{% endblock %}

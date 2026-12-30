@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আজকের দিন{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>আজকের দিন</h1><p class="muted">{{ today|date:"l, j F Y"|bn }}</p></div><div class="actions"><a class="btn" href="{% url 'attendance:register' %}">{% icon "user-check" %} হাজিরা নিন</a><a class="btn btn-plain" href="{% url 'exams:mark_sheet' %}">{% icon "pencil" %} নম্বর দিন</a></div></div>
+<div class="columns"><section class="box"><h2>আজকের ক্লাস</h2>{% include "dashboard/class_rows.html" with show_class=True %}</section>
+<section class="box"><h2>জমা কাজ দেখা বাকি</h2>{% if to_review %}<ul class="rows">{% for hw in to_review %}<li><div class="grow"><strong>{{ hw.title }}</strong></div><a class="btn btn-plain btn-small" href="{% url 'academics:homework_submissions' hw.pk %}">দেখুন</a></li>{% endfor %}</ul>{% else %}{% empty_state "সব দেখা শেষ।" "circle-check" %}{% endif %}</section></div>
+<div class="columns"><section class="box"><div class="box-head"><h2>নতুন শিক্ষার্থী</h2><a href="{% url 'academics:teacher_students' %}">মোট {{ student_count|bn }} জন</a></div>{% if newest %}<ul class="rows">{% for s in newest %}<li>{% avatar s %}<div class="grow"><strong>{{ s }}</strong><small>{{ s.class_level }}, {{ s.batch.name }}</small></div></li>{% endfor %}</ul>{% else %}{% empty_state "রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের দেখা যাবে।" "users" %}{% endif %}</section>
+<section class="box"><h2>নোটিশ</h2>{% include "dashboard/notice_rows.html" %}</section></div>
+{% endblock %}

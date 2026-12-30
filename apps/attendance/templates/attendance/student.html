@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}হাজিরা{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="হাজিরা" %}
+<dl class="figures"><div><dt>এ মাসে উপস্থিতি</dt><dd>{% if this_month.percent is None %}–{% else %}{{ this_month.percent|bn }}%{% endif %}</dd></div><div><dt>মোট উপস্থিতি</dt><dd>{% if overall.percent is None %}–{% else %}{{ overall.percent|bn }}%{% endif %}</dd></div><div><dt>দেরি</dt><dd>{{ overall.late|bn }} দিন</dd></div><div><dt>অনুপস্থিত</dt><dd>{{ overall.absent|bn }} দিন</dd></div></dl>
+<section class="box"><h2>হাজিরা খাতা</h2>{% if records %}<ul class="rows">{% for r in records %}<li><div class="grow">{{ r.date|date:"l, j F"|bn }}</div><span class="badge {% if r.status == "present" %}good{% elif r.status == "late" %}wait{% else %}bad{% endif %}">{{ r.get_status_display }}</span></li>{% endfor %}</ul>{% else %}{% empty_state "এখনো হাজিরা নেওয়া হয়নি।" "user-check" %}{% endif %}</section>
+{% endblock %}

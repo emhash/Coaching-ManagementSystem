@@ -1,0 +1,8 @@
+{% extends "users/auth_base.html" %}{% block title %}অ্যাকাউন্ট খুলুন{% endblock %}
+{% block content %}<h1>কে অ্যাকাউন্ট খুলছেন?</h1>
+<ul class="role-list">
+  <li><a href="{% url 'users:register' 'student' %}">{% icon "graduation-cap" %}<span><strong>শিক্ষার্থী</strong>ভর্তি হতে চাই, বা এখানে পড়ি</span>{% icon "chevron-right" %}</a></li>
+  <li><a href="{% url 'users:register' 'guardian' %}">{% icon "heart-handshake" %}<span><strong>অভিভাবক</strong>সন্তানের হাজিরা, ফল ও বেতন দেখব</span>{% icon "chevron-right" %}</a></li>
+  <li><a href="{% url 'users:register' 'teacher' %}">{% icon "users" %}<span><strong>শিক্ষক</strong>এখানে পড়াই</span>{% icon "chevron-right" %}</a></li>
+</ul>
+<p style="margin-top:1rem">আগে থেকেই অ্যাকাউন্ট আছে? <a href="{% url 'users:login' %}">লগইন করুন</a></p>{% endblock %}

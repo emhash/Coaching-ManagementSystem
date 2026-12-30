@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% block title %}একনজরে{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="একনজরে" %}
+{% include "dashboard/snapshot.html" with s=snap show_due=show_fees %}
+<div class="columns"><section class="box"><h2>আজকের ক্লাস</h2>{% include "dashboard/class_rows.html" %}</section><section class="box"><h2>বাকি কাজ</h2>{% include "dashboard/student_todo.html" %}</section></div>
+<section class="box"><h2>তথ্য</h2><dl class="pairs"><dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd><dt>বিষয়</dt><dd>{{ student.subjects.all|join:", "|default:"–" }}</dd><dt>স্কুল/কলেজ</dt><dd>{{ student.school_name|default:"–" }}</dd><dt>ভর্তি</dt><dd>{{ student.joined_on|date:"j F Y"|bn }}</dd>{% if show_fees %}<dt>অভিভাবকের মোবাইল</dt><dd>{{ student.guardian_phone|bn }}</dd>{% if student.discount_percent %}<dt>বেতন ছাড়</dt><dd>{{ student.discount_percent|bn }}%</dd>{% endif %}{% endif %}</dl></section>
+{% endblock %}

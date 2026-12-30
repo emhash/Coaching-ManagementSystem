@@ -1,0 +1,10 @@
+{% extends "layouts/panel.html" %}{% load static %}
+{% block title %}{{ quiz }}{% endblock %}
+{% block js %}<script src="{% static 'js/quiz.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ quiz }}</h1></div>
+{% if not attempt %}<form class="box narrow stack" method="post">{% csrf_token %}<p>{{ questions|length|bn }}টি প্রশ্ন, সময় {{ quiz.duration_minutes|bn }} মিনিট।{% if quiz.negative_mark %} প্রতি ভুলে {{ quiz.negative_mark|number }} নম্বর কাটা যাবে।{% endif %}</p><p>শুরু করলে সময় গোনা শুরু হবে, আর থামানো যাবে না। একবারই অংশ নেওয়া যায়।</p><button class="btn" name="start" value="1" type="submit">শুরু করো</button></form>
+{% else %}<form class="narrow" method="post" data-countdown="{{ seconds }}">{% csrf_token %}<div class="timer" role="timer"><span>সময় বাকি</span><span data-time-left></span></div>
+{% for q in questions %}<fieldset class="omr-question box"><legend class="sr-only">প্রশ্ন {{ forloop.counter|bn }}</legend><p style="font-weight:600;margin-bottom:.4rem">{{ forloop.counter|bn }}. {{ q.text }}</p><div class="omr-choices">{% for letter, c in q.lettered_choices %}<label class="bubble"><input type="radio" name="q{{ q.pk }}" value="{{ c.pk }}"><span class="bubble-mark">{{ letter }}</span>{{ c.text }}</label>{% endfor %}</div></fieldset>{% endfor %}
+<button class="btn" type="submit" style="margin-top:1.25rem">খাতা জমা দাও</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% if form.non_field_errors %}<div class="form-error error" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}{% with kind=field.widget_type %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  {% if kind == "checkbox" %}
+  <label class="check">{{ field }}<span>{{ field.label }}</span></label>
+  {% elif kind == "checkboxselectmultiple" or kind == "radioselect" %}
+  <span class="label" id="{{ field.auto_id }}_label">{{ field.label }}{% if not field.field.required %} <span class="optional">(ঐচ্ছিক)</span>{% endif %}</span>
+  <div class="options" role="group" aria-labelledby="{{ field.auto_id }}_label">{{ field }}</div>
+  {% else %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="optional">(ঐচ্ছিক)</span>{% endif %}</label>
+  {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+  {% for e in field.errors %}<p class="error">{{ e }}</p>{% endfor %}
+</div>
+{% endwith %}{% endfor %}

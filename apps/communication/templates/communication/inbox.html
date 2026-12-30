@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}বার্তা{% endblock %}
+{% block content %}
+<div class="page-head"><h1>বার্তা</h1><div class="actions">{% if user.is_manager or user.role == "teacher" %}<a class="btn" href="{% url 'communication:message_create' %}">{% icon "send" %} নতুন বার্তা</a>{% endif %}</div></div>
+<div class="box">{% if inbox %}<ul class="rows">{% for m in inbox %}<li><div class="grow"><a href="{% url 'communication:message' m.pk %}">{% if m.read_at %}{{ m.subject }}{% else %}<strong>{{ m.subject }}</strong>{% endif %}</a><small>{% if m.sender %}{{ m.sender.display_name }}{% else %}অফিস{% endif %}, {{ m.created_at|date:"j F"|bn }}</small></div>{% if not m.read_at %}<span class="badge bad">নতুন</span>{% endif %}</li>{% endfor %}</ul>{% include "components/pager.html" %}{% else %}{% empty_state "কোনো বার্তা নেই।" "mail" %}{% endif %}</div>
+{% endblock %}

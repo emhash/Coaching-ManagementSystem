@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1>{% if list_url %}<div class="actions"><a class="btn btn-plain" href="{{ list_url }}">{% icon "arrow-left" %} ফিরে যান</a></div>{% endif %}</div>
+<form class="box narrow" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% form_fields form %}
+  <button class="btn" type="submit">{{ submit_label|default:"সংরক্ষণ করুন" }}</button>
+</form>
+{% endblock %}

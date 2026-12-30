@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ quiz }} – ফল{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ quiz }} – ফল</h1><div class="actions"><a class="btn btn-plain" href="{% url 'quizzes:questions' quiz.pk %}">প্রশ্ন</a></div></div>
+<div class="box">{% if attempts %}<div class="table-wrap"><table class="table-cards"><thead><tr><th>নাম</th><th>নম্বর</th><th>জমা</th></tr></thead><tbody>{% for a in attempts %}<tr><td data-label="নাম">{{ a.student }}</td><td data-label="নম্বর">{{ a.score|number }}/{{ quiz.total_marks|bn }}</td><td data-label="জমা">{{ a.submitted_at|date:"j F"|bn }}, {{ a.submitted_at|localclock }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{% empty_state "এখনো কেউ অংশ নেয়নি।" "trophy" %}{% endif %}</div>
+{% endblock %}

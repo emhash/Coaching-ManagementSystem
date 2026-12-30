@@ -1,0 +1,14 @@
+{% extends "users/auth_base.html" %}{% block title %}অ্যাকাউন্ট সম্পূর্ণ করুন{% endblock %}{% block box_class %}wide{% endblock %}
+{% block content %}
+<ol class="steps">{% for key, label in steps %}<li{% if key == step %} aria-current="step"{% endif %}><span class="bubble-mark">{{ forloop.counter|bn }}</span>{{ label }}</li>{% endfor %}</ol>
+{% if step == "waiting" %}
+<div class="stack"><h1>অফিসের অনুমোদনের অপেক্ষায়</h1>
+<p>তথ্য জমা হয়েছে। অফিস থেকে যাচাই করে অনুমোদন দিলে এই অ্যাকাউন্ট দিয়েই প্যানেল খুলবে।</p>
+{% if site.phone %}<p>তাড়া থাকলে ফোন করুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a></p>{% endif %}
+<a class="btn" href="{% url 'users:onboarding' %}">অনুমোদন হয়েছে কি না দেখুন</a></div>
+{% else %}
+<h1>{% if step == "subjects" %}কোন কোন বিষয় পড়বে?{% else %}কিছু তথ্য দিন{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">এগিয়ে যান</button></form>
+{% endif %}
+<form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button class="btn-link" type="submit">লগআউট</button></form>
+{% endblock %}

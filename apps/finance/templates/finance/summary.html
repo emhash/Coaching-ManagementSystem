@@ -1,0 +1,8 @@
+{% extends "layouts/panel.html" %}
+{% block title %}আয়-ব্যয়{% endblock %}
+{% block content %}
+<div class="page-head"><h1>আয়-ব্যয়</h1></div>
+<dl class="figures"><div><dt>এ মাসে আদায়</dt><dd>{{ this_month.income|money }}</dd></div><div><dt>সম্মানী</dt><dd>{{ this_month.salary|money }}</dd></div><div><dt>খরচ</dt><dd>{{ this_month.expense|money }}</dd></div><div><dt>হাতে আছে</dt><dd>{{ this_month.balance|money }}</dd></div><div><dt>শিক্ষার্থীদের কাছে বাকি</dt><dd>{{ due|money }}</dd></div></dl>
+<section class="box"><h2>শেষ ছয় মাস</h2><div class="table-wrap"><table class="table-cards"><thead><tr><th>মাস</th><th class="num">আদায়</th><th class="num">সম্মানী</th><th class="num">খরচ</th><th class="num">থাকল</th></tr></thead><tbody>{% for m in months %}<tr><td data-label="মাস">{{ m.month|date:"F Y"|bn }}</td><td class="num" data-label="আদায়">{{ m.income|money }}</td><td class="num" data-label="সম্মানী">{{ m.salary|money }}</td><td class="num" data-label="খরচ">{{ m.expense|money }}</td><td class="num" data-label="থাকল"><strong>{{ m.balance|money }}</strong></td></tr>{% endfor %}</tbody></table></div></section>
+<section class="box"><h2>যাদের বেতন বাকি</h2>{% if debtors %}<ul class="rows">{% for d in debtors %}<li><div class="grow"><strong>{{ d.student__name }}</strong><small>আইডি {{ d.student__student_id|bn }}</small></div><strong>{{ d.total|money }}</strong><a class="btn btn-plain btn-small" href="tel:{{ d.student__guardian_phone }}" aria-label="{{ d.student__name }} এর অভিভাবককে ফোন করুন">{% icon "phone" %}</a><a class="btn btn-small" href="{% url 'finance:student_fees' d.student %}">দেখুন</a></li>{% endfor %}</ul>{% else %}{% empty_state "কারও বেতন বাকি নেই।" "circle-check" %}{% endif %}</section>
+{% endblock %}

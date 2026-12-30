@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ item.subject }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ item.subject }}</h1><div class="actions"><a class="btn btn-plain" href="{% url 'communication:inbox' %}">{% icon "arrow-left" %} সব বার্তা</a></div></div>
+<article class="box narrow stack"><p class="muted">{% if item.sender %}{{ item.sender.display_name }}{% else %}অফিস{% endif %}, {{ item.created_at|date:"j F Y"|bn }}</p><p class="prose">{{ item.body }}</p></article>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}কুইজ{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="কুইজ" %}
+<div class="box">{% if items %}<ul class="rows">{% for row in items %}{% with q=row.quiz %}<li><div class="grow"><strong>{{ q.title }}</strong><small>{{ q.subject }}, {{ q.duration_minutes|bn }} মিনিট, {{ q.total_marks|bn }} নম্বর{% if not q.has_started %}, শুরু {{ q.starts_at|date:"j F"|bn }} {{ q.starts_at|localclock }}{% endif %}</small></div>{% if row.attempt.submitted_at %}<span class="badge good">{{ row.attempt.score|number }}/{{ q.total_marks|bn }}</span>{% if is_self %}<a class="btn btn-plain btn-small" href="{% url 'quizzes:result' q.pk %}">উত্তর দেখো</a>{% endif %}{% elif q.is_open %}{% if is_self %}<a class="btn btn-small" href="{% url 'quizzes:take' q.pk %}">{% if row.attempt %}চালিয়ে যাও{% else %}শুরু করো{% endif %}</a>{% else %}<span class="badge wait">চলছে</span>{% endif %}{% elif q.has_ended %}<span class="badge bad">অংশ নেয়নি</span>{% else %}<span class="badge">আসছে</span>{% endif %}</li>{% endwith %}{% endfor %}</ul>{% else %}{% empty_state "এখনো কোনো কুইজ নেই।" "circle-check" %}{% endif %}</div>
+{% endblock %}

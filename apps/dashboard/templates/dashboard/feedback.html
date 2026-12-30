@@ -1,0 +1,7 @@
+{% extends "layouts/panel.html" %}
+{% block title %}শিক্ষার্থীদের মতামত{% endblock %}
+{% block content %}
+<div class="page-head"><h1>শিক্ষার্থীদের মতামত</h1></div>
+<p class="muted" style="margin-bottom:1rem">যারা নামসহ দেখানোর অনুমতি দিয়েছে, শুধু তাদের মতামত ওয়েবসাইটে দেওয়া যাবে।</p>
+<div class="box">{% if feedback_list %}<ul class="rows">{% for f in feedback_list %}<li><div class="grow"><strong>{{ f.student }}</strong> ({{ f.rating|bn }}/৫)<p class="prose">{{ f.comment|default:"–" }}</p></div>{% if f.may_publish %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ f.pk }}"><button class="btn btn-small{% if f.is_published %} btn-plain{% endif %}">{% if f.is_published %}সরান{% else %}ওয়েবসাইটে দিন{% endif %}</button></form>{% else %}<span class="badge">ব্যক্তিগত</span>{% endif %}</li>{% endfor %}</ul>{% include "components/pager.html" %}{% else %}{% empty_state "এখনো কেউ মতামত দেয়নি।" "star" %}{% endif %}</div>
+{% endblock %}

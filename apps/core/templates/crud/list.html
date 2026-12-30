@@ -1,0 +1,42 @@
+{% extends "layouts/panel.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  <div class="actions">
+    {% if table %}<a class="btn btn-plain" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}export=csv">{% icon "download" %} CSV</a>{% endif %}
+    {% for link in crud.list_links %}<a class="btn btn-plain" href="{% url link.url_name %}">{% icon link.icon %} {{ link.label }}</a>{% endfor %}
+    {% if create_url %}<a class="btn" href="{{ create_url }}">{% icon "plus" %} নতুন {{ crud.title_single }}</a>{% endif %}
+  </div>
+</div>
+{% if crud.help_text %}<p class="muted" style="margin-bottom:1rem">{{ crud.help_text }}</p>{% endif %}
+{% if crud.search_fields or filters %}
+<form class="filters" method="get" role="search">
+  {% if crud.search_fields %}<div class="field search"><label for="q">খুঁজুন</label><input class="input" id="q" type="search" name="q" value="{{ query }}"></div>{% endif %}
+  {% for item in filters %}
+  <div class="field"><label for="f{{ forloop.counter }}">{{ item.label }}</label>
+    <select class="input" id="f{{ forloop.counter }}" name="{{ item.param }}"><option value="">সব</option>
+      {% for value, label in item.choices %}<option value="{{ value }}"{% if value == item.value %} selected{% endif %}>{{ label|bn }}</option>{% endfor %}
+    </select></div>
+  {% endfor %}
+  <button class="btn btn-plain" type="submit">{% icon "search" %} দেখুন</button>
+</form>
+{% endif %}
+<div class="box">
+  {% if table %}
+  <div class="table-wrap"><table class="table-cards">
+    <thead><tr>{% for column in crud.columns %}<th>{{ column.label }}</th>{% endfor %}<th><span class="sr-only">কাজ</span></th></tr></thead>
+    <tbody>{% for row in table %}<tr>
+      {% for cell in row.cells %}<td data-label="{{ cell.label }}">{% include "crud/cell.html" %}</td>{% endfor %}
+      <td data-label=""><div class="row-actions">
+        {% for action in row.actions %}<a href="{{ action.url }}" title="{{ action.label }}" aria-label="{{ action.label }}">{% icon action.icon %}<span>{{ action.label }}</span></a>{% endfor %}
+        {% if row.edit_url %}<a href="{{ row.edit_url }}" title="সম্পাদনা" aria-label="সম্পাদনা">{% icon "pencil" %}<span>সম্পাদনা</span></a>{% endif %}
+        {% if row.delete_url %}<a class="delete" href="{{ row.delete_url }}" title="মুছুন" aria-label="মুছুন">{% icon "trash-2" %}<span>মুছুন</span></a>{% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "components/pager.html" %}
+  {% elif querystring %}{% empty_state "এই খোঁজে কিছু পাওয়া যায়নি। অন্যভাবে খুঁজে দেখুন।" "search" %}
+  {% else %}{% empty_state crud.empty_text %}{% endif %}
+</div>
+{% endblock %}

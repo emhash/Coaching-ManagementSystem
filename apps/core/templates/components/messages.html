@@ -1,0 +1,3 @@
+{% for message in messages %}
+<div class="alert {{ message.tags }}" role="status"><span>{{ message }}</span><button type="button" data-dismiss aria-label="বন্ধ করুন">{% icon "x" %}</button></div>
+{% endfor %}

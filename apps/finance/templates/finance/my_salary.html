@@ -1,0 +1,6 @@
+{% extends "layouts/panel.html" %}
+{% block title %}সম্মানী{% endblock %}
+{% block content %}
+<div class="page-head"><h1>সম্মানী</h1></div>
+<dl class="figures"><div><dt>এ পর্যন্ত মোট</dt><dd>{{ total|money }}</dd></div></dl><section class="box">{% if payments %}<ul class="rows">{% for p in payments %}<li><div class="grow"><strong>{{ p.period|date:"F Y"|bn }}</strong><small>{{ p.paid_on|date:"j F Y"|bn }}, {{ p.get_method_display }}</small></div><strong>{{ p.amount|money }}</strong></li>{% endfor %}</ul>{% else %}{% empty_state "এখনো কোনো সম্মানীর হিসাব নেই।" "wallet" %}{% endif %}</section>
+{% endblock %}

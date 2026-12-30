@@ -1,0 +1,2 @@
+{% extends "website/base.html" %}{% block title %}খবর ও আয়োজন{% endblock %}
+{% block content %}<section class="section"><div class="wrap"><h2>খবর ও আয়োজন</h2>{% if posts %}{% include "website/post_grid.html" %}{% include "components/pager.html" %}{% else %}{% empty_state "এখনো কোনো খবর নেই।" "newspaper" %}{% endif %}</div></section>{% endblock %}

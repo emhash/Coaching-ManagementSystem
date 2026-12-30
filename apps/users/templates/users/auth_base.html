@@ -1,0 +1,3 @@
+{% extends "layouts/base.html" %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'css/site.css' %}">{% endblock %}
+{% block body %}<main class="auth">{% include "website/brand.html" %}<div class="auth-box {% block box_class %}{% endblock %}">{% include "components/messages.html" %}{% block content %}{% endblock %}</div></main>{% endblock %}

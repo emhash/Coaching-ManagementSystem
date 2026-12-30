@@ -1,0 +1,9 @@
+{% extends "layouts/panel.html" %}
+{% block title %}বাড়ির কাজ{% endblock %}
+{% block content %}
+{% include "dashboard/student_header.html" with page_title="বাড়ির কাজ" %}
+<div class="columns"><section class="box stack"><h2>{{ homework.title }}</h2><p class="muted">{{ homework.subject }}{% if homework.teacher %}, {{ homework.teacher }}{% endif %}. জমার শেষ দিন {{ homework.due_date|date:"j F Y"|bn }}</p><p class="prose">{{ homework.details }}</p></section>
+<section class="box stack"><h2>{% if submission %}জমা দেওয়া উত্তর{% else %}উত্তর{% endif %}</h2>
+{% if submission %}{% if submission.text and not can_submit %}<p class="prose">{{ submission.text }}</p>{% endif %}{% if submission.file %}<p><a href="{% url 'academics:submission_download' submission.pk %}">{% icon "download" %} জমা দেওয়া ফাইল</a></p>{% endif %}{% if submission.is_checked %}<p><span class="badge good">দেখা হয়েছে</span> {{ submission.feedback }}</p>{% endif %}{% endif %}
+{% if form %}<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">{% if submission %}উত্তর বদলাও{% else %}জমা দাও{% endif %}</button></form>{% elif not submission %}<p class="muted">এখনো জমা দেওয়া হয়নি।</p>{% endif %}</section></div>
+{% endblock %}

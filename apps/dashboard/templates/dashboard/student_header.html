@@ -1,0 +1,12 @@
+<div class="page-head"><div style="display:flex;gap:.9rem;align-items:center">{% if not is_self %}{% avatar student %}{% endif %}<div><h1>{% if is_self %}{{ page_title }}{% else %}{{ student }}{% endif %}</h1>{% if not is_self %}<p class="muted">{{ student.class_level|default:"" }}, আইডি {{ student.student_id|bn }}</p>{% endif %}</div></div></div>
+{% if not is_self %}<nav class="tabs no-print" aria-label="শিক্ষার্থীর তথ্য">
+  <a href="{% url 'dashboard:student_overview' student.pk %}"{% if active_tab == "overview" %} aria-current="page"{% endif %}>একনজরে</a>
+  <a href="{% url 'academics:student_routine' student.pk %}"{% if active_tab == "routine" %} aria-current="page"{% endif %}>রুটিন</a>
+  <a href="{% url 'attendance:student' student.pk %}"{% if active_tab == "attendance" %} aria-current="page"{% endif %}>হাজিরা</a>
+  <a href="{% url 'exams:student_results' student.pk %}"{% if active_tab == "results" %} aria-current="page"{% endif %}>ফলাফল</a>
+  <a href="{% url 'academics:student_homework' student.pk %}"{% if active_tab == "homework" %} aria-current="page"{% endif %}>বাড়ির কাজ</a>
+  <a href="{% url 'quizzes:student_list' student.pk %}"{% if active_tab == "quizzes" %} aria-current="page"{% endif %}>কুইজ</a>
+  <a href="{% url 'academics:student_notes' student.pk %}"{% if active_tab == "notes" %} aria-current="page"{% endif %}>শিট</a>
+  {% if show_fees %}<a href="{% url 'finance:student_fees' student.pk %}"{% if active_tab == "fees" %} aria-current="page"{% endif %}>বেতন</a>{% endif %}
+  <a href="{% url 'dashboard:id_card' student.pk %}"{% if active_tab == "card" %} aria-current="page"{% endif %}>আইডি কার্ড</a>
+</nav>{% endif %}

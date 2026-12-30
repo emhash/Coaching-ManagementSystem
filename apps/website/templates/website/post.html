@@ -1,0 +1,2 @@
+{% extends "website/base.html" %}{% block title %}{{ post.title }}{% endblock %}
+{% block content %}<section class="section"><article class="wrap"><div class="article stack"><h1>{{ post.title }}</h1><p class="muted">{{ post.published_on|date:"j F Y"|bn }}</p>{% if post.cover %}<img src="{{ post.cover.url }}" alt="">{% endif %}<div>{{ post.body|linebreaks }}</div><p><a href="{% url 'website:posts' %}">সব খবর</a></p></div></article></section>{% endblock %}
