@@ -1,26 +1,13 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}কুইজ{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="কুইজ" search=True %}
-        <table>
-            <thead>
-                <tr><th>কুইজ</th><th>বিষয়</th><th>সময়</th><th>মোট নম্বর</th><th>অবস্থা</th></tr>
-            </thead>
-            <tbody>
-                {% for q, attempt in quizzes %}
-                <tr>
-                    <td>{{ q.name }}</td>
-                    <td>{{ q.subject }}</td>
-                    <td>{{ q.duration|bn }} মিনিট</td>
-                    <td>{{ q.total_marks|bn }}</td>
-                    <td>{% if attempt.submitted_at %}{% if child %}<b>{{ attempt.score|bn }}</b>{% else %}<a href="{% url 'quiz_result' q.pk %}">{{ attempt.score|bn }} পেয়েছ, উত্তর দেখো</a>{% endif %}{% elif q.state == "open" %}{% if child %}<span class="status-tag pending">চলছে</span>{% else %}<a class="edit-button" href="{% url 'take_quiz' q.pk %}" style="color:#fff">{% if attempt %}চালিয়ে যাও{% else %}শুরু করো{% endif %}</a>{% endif %}{% elif q.state == "soon" %}<span class="status-tag">শুরু {{ q.start_from|date:"j F"|bn }}, {{ q.start_from|clock }}</span>{% elif q.state == "over" %}<span class="status-tag absent">সময় শেষ</span>{% else %}<span class="status-tag">প্রশ্ন আসছে</span>{% endif %}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="empty">তোমার বিষয়ে এখনো কোনো কুইজ নেই।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% box "সব কুইজ" icon="bxs-timer" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>কুইজ</th><th>বিষয়</th><th>সময়</th><th>মোট নম্বর</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for q, attempt in quizzes %}<tr>
+<td><strong>{{ q.name }}</strong></td><td>{{ q.subject }}</td><td>{{ q.duration|bn }} মিনিট</td><td>{{ q.total_marks|bn }}</td><td>{% if attempt.submitted_at %}{% if child %}<span class="badge good">{{ attempt.score|bn }} পেয়েছে</span>{% else %}<a class="btn plain small" href="{% url 'quiz_result' q.pk %}">{{ attempt.score|bn }} পেয়েছ, দেখো</a>{% endif %}{% elif q.state == "open" %}{% if child %}<span class="badge pending">চলছে</span>{% else %}<a class="btn small" href="{% url 'take_quiz' q.pk %}">{% if attempt %}চালিয়ে যাও{% else %}শুরু করো{% endif %}</a>{% endif %}{% elif q.state == "soon" %}<span class="badge info">শুরু {{ q.start_from|date:"j F"|bn }}, {{ q.start_from|clock }}</span>{% elif q.state == "over" %}<span class="badge">সময় শেষ</span>{% else %}<span class="badge">প্রশ্ন আসছে</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "তোমার বিষয়ে এখনো কোনো কুইজ নেই।" "bx-timer" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}
+{% endblock %}

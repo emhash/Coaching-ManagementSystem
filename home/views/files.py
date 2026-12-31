@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.views.static import serve
@@ -60,7 +61,10 @@ def downloadfile(request, the_model, id):
     if the_model not in FILES:
         raise Http404
     model, field, allowed = FILES[the_model]
-    row = get_object_or_404(model, pk=id)
+    try:
+        row = get_object_or_404(model, pk=id)  # most have a number, leave papers have a UUID
+    except (ValueError, ValidationError) as error:
+        raise Http404 from error
     file = getattr(row, field)
     if not file or not (request.user.is_staff or allowed(request.user, row)):
         raise Http404

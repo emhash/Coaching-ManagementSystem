@@ -1,27 +1,15 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}ক্লাস রুটিন{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="শিডিউল রুটিন" search=True %}
-        <table>
-            <thead>
-                <tr><th>বিষয়</th><th>শ্রেণী</th><th>ব্যাচ</th><th>বার</th><th>শুরু</th><th>শেষ</th></tr>
-            </thead>
-            <tbody>
-                {% for r in routine %}
-                <tr>
-                    <td>{{ r.subject }}</td>
-                    <td>{{ r.class_name }}</td>
-                    <td>{{ r.batch }}</td>
-                    <td>{{ r.day_names }}</td>
-                    <td>{{ r.start_class|clock }}</td>
-                    <td>{{ r.end_class|clock }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="empty">দুঃখিত আপনার কোনো ক্লাস নেই।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% if routine %}{% box "সপ্তাহের ক্লাস" icon="bxs-calendar" %}{% include "components/week.html" with show_class=True show_batch=True %}{% endbox %}
+{% box "আপনি যেসব বিষয় পড়ান" icon="bxs-book-open" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>বিষয়</th><th>শ্রেণী</th><th>ব্যাচ</th><th>বার</th><th>সময়</th></tr></thead>
+<tbody>
+{% for r in routine %}<tr>
+<td><strong>{{ r.subject }}</strong></td><td>{{ r.class_name }}</td><td>{{ r.batch }}</td><td>{{ r.day_names }}</td><td>{{ r.start_class|clock }} – {{ r.end_class|clock }}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "ক্লাস নেই।" "bx-inbox" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% else %}{% box %}{% empty "আপনাকে এখনো কোনো ক্লাস দেওয়া হয়নি।" "bx-calendar" %}{% endbox %}{% endif %}
+{% endblock %}

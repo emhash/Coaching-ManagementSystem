@@ -1,0 +1,6 @@
+<section class="notices" id="notices">
+    <div class="heading"><h2>নোটিশ বোর্ড</h2></div>
+    <ul class="notice-list">
+        {% for a in announcements %}<li><time datetime="{{ a.date|date:'Y-m-d' }}"><b>{{ a.date|date:"j"|bn }}</b>{{ a.date|date:"M" }}</time><div><h3>{{ a.title }}{% if a.is_pinned %} <span class="tag">জরুরি</span>{% endif %}</h3>{% if a.body %}{{ a.body|linebreaks }}{% endif %}</div></li>{% endfor %}
+    </ul>
+</section>

@@ -1,0 +1,14 @@
+{% extends 'panel/base.html' %}
+{% block title %}মেধাতালিকা{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
+{% block content %}
+{% if exams %}<form method="get" class="box filters no-print">
+<div class="field"><label for="exam">পরীক্ষা</label><select class="field-input" id="exam" name="exam">{% for e in exams %}<option value="{{ e.pk }}"{% if e == exam %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+<div class="field"><label for="level">শ্রেণী</label><select class="field-input" id="level" name="level">{% for l in levels %}<option value="{{ l.pk }}"{% if l == level %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<button class="btn">দেখুন</button>{% if rows %}<button class="btn plain" name="csv" value="1"><i class="bx bx-download"></i> Excel (CSV)</button>{% endif %}</form>{% endif %}
+{% box %}
+{% if rows %}<div class="paper-title"><h2>{{ site.name }}</h2><p>{{ exam }}, {{ level }}{% if not exam.is_published %} <span class="badge pending no-print">এখনো প্রকাশ হয়নি</span>{% endif %}</p></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>স্থান</th><th>নাম</th>{% for s in subjects %}<th>{{ s }}</th>{% endfor %}<th>মোট</th><th>জিপিএ</th><th>ফল</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><b>{{ r.position|bn }}</b></td><td><strong>{{ r.student }}</strong> <small class="muted">{{ r.student.s_id }}</small></td>{% for m in r.marks %}<td>{% if m %}{{ m.mark|number }}{% else %}–{% endif %}</td>{% endfor %}<td><b>{{ r.total|number }}</b>/{{ r.full|bn }}</td><td>{{ r.gpa|bn }}</td><td>{% if r.passed %}<span class="badge good">পাস</span>{% else %}<span class="badge bad">ফেল</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% empty "এখনো কোনো পরীক্ষার মার্ক দেওয়া হয়নি।" "bx-trophy" %}{% endif %}{% endbox %}
+{% endblock %}

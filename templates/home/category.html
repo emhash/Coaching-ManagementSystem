@@ -1,22 +1,6 @@
-<!-- category section starts  -->
-
-<section class="category" id="category" >
-
-    <div class="heading">
-        <span>ক্যাটাগরি</span>
-        <h3>আমাদের টপ ক্যাটাগরি</h3>
+<section class="category" id="category">
+    <div class="heading"><h2>আমাদের এখানে যা যা থাকছে</h2></div>
+    <div class="grid">
+        {% for category in categories %}<div class="box"><i class="icon {{ category.icon }}"></i><h3>{{ category.title }}</h3><p>{{ category.text }}</p></div>{% endfor %}
     </div>
-
-    <div class="box-container">
-        {% for category in categories %}
-        <div class="box">
-            <i class="{{ category.icon }}"></i>
-            <h3>{{ category.title }}</h3>
-            <p>{{ category.text }}</p>
-        </div>
-        {% endfor %}
-    </div>
-
 </section>
-
-<!-- category section ends -->

@@ -1,26 +1,9 @@
-{% extends base %}
+{% extends 'panel/base.html' %}
+{% block title %}সেটিংস{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'change_password' %}"><i class="bx bx-lock-open-alt"></i> পাসওয়ার্ড বদলান</a>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="প্রোফাইলের তথ্য পরিবর্তন করুন" %}
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">পরিবর্তন সেভ করুন</button></form>
-        <br>
-        <a href="{% url 'change_password' %}" style="font-size:17px"><i class='bx bx-lock-open-alt'></i> পাসওয়ার্ড পরিবর্তন করতে এখানে ক্লিক করুন</a>
-    </div>
-</div>
-{% if student %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="যেসব তথ্য শুধু অফিস বদলাতে পারে" %}
-        <dl class="pairs">
-            <dt>আইডি</dt><dd>{{ student.s_id }}</dd>
-            <dt>শিফট</dt><dd>{{ student.shift|default:"–" }}</dd>
-            <dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd>
-            <dt>ক্লাস</dt><dd>{{ student.class_subjects }}</dd>
-            <dt>বিষয়</dt><dd>{{ student.your_subjects.all|join:", " }}</dd>
-            <dt>অভিভাবক এর নাম্বার</dt><dd>{{ student.guardian_phone }}</dd>
-        </dl>
-    </div>
-</div>
-{% endif %}
-{% endblock content %}
+{% box "প্রোফাইল" icon="bxs-user" %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">পরিবর্তন সেভ করুন</button></div></form>{% endbox %}
+{% if student %}{% box "যেসব তথ্য শুধু অফিস বদলাতে পারে" icon="bxs-lock-alt" %}
+<dl class="pairs"><dt>আইডি</dt><dd>{{ student.s_id }}</dd><dt>শিফট</dt><dd>{{ student.shift|default:"–" }}</dd><dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd><dt>ক্লাস</dt><dd>{{ student.class_subjects }}</dd><dt>বিষয়</dt><dd>{{ student.your_subjects.all|join:", " }}</dd><dt>অভিভাবক এর নাম্বার</dt><dd>{{ student.guardian_phone }}</dd></dl>
+{% endbox %}{% endif %}
+{% endblock %}

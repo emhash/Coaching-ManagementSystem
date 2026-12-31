@@ -1,0 +1,4 @@
+<section class="gallery" id="gallery">
+    <div class="heading"><h2>ক্লাস ও আয়োজনের ছবি</h2></div>
+    <div class="photos">{% for photo in photos %}<figure><img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy"><figcaption>{{ photo.caption }}</figcaption></figure>{% endfor %}</div>
+</section>

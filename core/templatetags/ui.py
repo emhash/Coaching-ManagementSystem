@@ -1,10 +1,11 @@
 """Template filters, available in every template without {% load %}."""
 from decimal import Decimal, InvalidOperation
+from urllib.parse import quote
 
 from django import template
 from django.utils import timezone
 
-from core.text import bn_clock, to_bn_digits
+from core.text import bn_clock, normalize_bd_phone, to_bn_digits
 
 register = template.Library()
 
@@ -66,3 +67,31 @@ def picture(person):
     if photo and photo.storage.exists(photo.name):
         return photo.url
     return "/media/avatar.png"
+
+
+@register.filter
+def whatsapp(phone, text=""):
+    """Link that opens a WhatsApp chat with the text already written. Empty for a wrong number."""
+    number = normalize_bd_phone(phone)
+    return f"https://wa.me/88{number}?text={quote(str(text))}" if number else ""
+
+
+@register.filter
+def split(text):
+    """"a b c" -> ["a", "b", "c"], for short fixed lists in a template"""
+    return text.split()
+
+
+@register.filter
+def percent(value, total):
+    """Width of a bar: 30 of 40 -> 75"""
+    return max(0, min(100, round(float(value or 0) * 100 / float(total)))) if total else 0
+
+
+@register.simple_tag(takes_context=True)
+def query(context, **changes):
+    """The current ?a=1&b=2 with some keys changed, for paging and filters."""
+    params = context["request"].GET.copy()
+    for key, value in changes.items():
+        params[key] = value
+    return "?" + params.urlencode()

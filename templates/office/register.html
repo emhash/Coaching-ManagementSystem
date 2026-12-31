@@ -1,0 +1,6 @@
+{% extends 'panel/base.html' %}
+{% block title %}হাজিরা খাতা{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'office' 'attendance' %}">দিনের সারাংশ</a>{% endblock %}
+{% block content %}
+{% include "components/register.html" %}
+{% endblock %}

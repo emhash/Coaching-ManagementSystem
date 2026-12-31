@@ -1,26 +1,18 @@
 {% extends 'init/base.html' %}
-
-{% block title %}হোম{% endblock title %}
 {% block content %}
-
-{% if user.is_authenticated %}
-
-{% if user.is_approved %}
-{% include 'home/sendtodash.html' %}
-{% else %}
-{% include 'home/approval.html' %}
-{% endif %}
-
-{% else %}
-
+{# A section appears only when the office has put something in it #}
 {% include 'home/basic.html' %}
+{% if announcements %}{% include 'home/notices.html' %}{% endif %}
 {% if categories %}{% include 'home/category.html' %}{% endif %}
+{% include 'home/admission.html' %}
 {% if classes %}{% include 'home/price.html' %}{% endif %}
+{% if site.show_batches and batches %}{% include 'home/batches.html' %}{% endif %}
+{% if questions %}{% include 'home/sample.html' %}{% endif %}
+{% if achievements %}{% include 'home/achievements.html' %}{% endif %}
 {% if teachers %}{% include 'home/teachers.html' %}{% endif %}
+{% if photos %}{% include 'home/gallery.html' %}{% endif %}
 {% if reviews %}{% include 'home/review.html' %}{% endif %}
+{% if faqs %}{% include 'home/faq.html' %}{% endif %}
 {% if blogs %}{% include 'home/blog.html' %}{% endif %}
 {% include 'home/contact.html' %}
-
-{% endif %}
-
 {% endblock content %}

@@ -1,6 +1,16 @@
 from django.contrib import admin
 
-from .models import Blog, Category, ContactMessage, SiteInfo
+from .models import (
+    Achievement,
+    Announcement,
+    Blog,
+    Category,
+    ContactMessage,
+    Faq,
+    GalleryPhoto,
+    SampleQuestion,
+    SiteInfo,
+)
 
 
 @admin.register(SiteInfo)
@@ -37,3 +47,16 @@ class ContactMessageAdmin(admin.ModelAdmin):
     @admin.display(description="ফ্রি ক্লাস শেষ")
     def free_class_ends(self, message):
         return message.free_class_ends
+
+
+@admin.register(Faq, Achievement, GalleryPhoto, SampleQuestion)
+class OrderedAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "order")
+    list_editable = ("order",)
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ("title", "audience", "date", "last_date", "is_pinned")
+    list_filter = ("audience",)
+    search_fields = ("title", "body")

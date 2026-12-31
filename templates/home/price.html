@@ -1,26 +1,9 @@
-<!-- pricing section starts  -->
-
 <section class="pricing" id="pricing">
-
-    <div class="heading">
-        <span>শ্রেণী ও ফী</span>
-        <h3>কোন শ্রেণীতে কী পড়ানো হয়</h3>
+    <div class="heading"><h2>কোন শ্রেণীতে কী পড়ানো হয়</h2>{% if not site.show_fees and site.phone %}<p>ফী জানতে ফোন করুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a></p>{% endif %}</div>
+    <div class="grid">
+        {% for class in classes %}<div class="box"><h3>{{ class }}</h3>
+            {% if site.show_fees and class.monthly_fee %}<p class="amount">{{ class.monthly_fee|money }}<small>/মাস</small></p>{% endif %}
+            <ul>{% for subject in class.subjects.all %}<li><i class="fas fa-check"></i> {{ subject }}</li>{% endfor %}</ul>
+            <a href="{% url 'register_role' %}" class="btn">ভর্তি হোন</a></div>{% endfor %}
     </div>
-
-    <div class="box-container">
-        {% for class in classes %}
-        <div class="box">
-            <h3>{{ class }}</h3>
-            {% if site.show_fees and class.monthly_fee %}<div class="amount">{{ class.monthly_fee|money }}<span>/মাস</span></div>{% endif %}
-            <div class="list">
-                {% for subject in class.subjects.all %}<p> <i class="fas fa-check"></i> {{ subject }} </p>{% endfor %}
-            </div>
-            <a href="{% url 'register_role' %}" class="btn">ভর্তি হোন</a>
-            {% if not site.show_fees and site.phone %}<p class="note">ফী জানতে ফোন করুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a></p>{% endif %}
-        </div>
-        {% endfor %}
-    </div>
-
 </section>
-
-<!-- pricing section ends -->

@@ -1,19 +1,28 @@
 from ckeditor.widgets import CKEditorWidget
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
+from django.contrib.auth.forms import PasswordResetForm as BasePasswordResetForm
+from django.contrib.auth.forms import SetPasswordForm as BaseSetPasswordForm
 from django.contrib.auth.forms import UserCreationForm
+from django.utils.html import linebreaks
 
+from attendance.models import AbsenceNote
+from core.schedule import WEEKDAYS
 from core.validators import clean_bd_phone
+from fees.models import Expense, Fee, Payment, TeacherPayment
 from users.models import (
     ApplyForLeave,
     Batch,
     ClassWithSubject,
+    CreateExam,
     CustomUser,
     Guardian,
     HomeWork,
     HomeWorkSubmission,
     MakeBatch,
     MarksOfStudent,
+    MessageForStudent,
+    MessageForTeacher,
     NoteAndSheet,
     NoticeForStudent,
     QuizCategory,
@@ -22,13 +31,13 @@ from users.models import (
     Subjects,
     Teacher,
 )
-from website.models import ContactMessage
+from website.models import Announcement, ContactMessage
 
 
 class StyledFormMixin:
     """CSS class, placeholder, date pickers and phone checks for every form, in one place."""
 
-    css_class = "input-field"
+    css_class = "field-input"
     placeholders = {}
     required_fields = ()
     phone_fields = ()
@@ -40,6 +49,8 @@ class StyledFormMixin:
                 field.widget = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
             elif isinstance(field, forms.DateField):
                 field.widget = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            if isinstance(field.widget, forms.Textarea):
+                field.widget.attrs["rows"] = min(int(field.widget.attrs.get("rows", 4)), 6)
             if isinstance(field.widget, (forms.CheckboxInput, forms.RadioSelect, forms.CheckboxSelectMultiple)):
                 continue
             field.widget.attrs.setdefault("class", self.css_class)
@@ -187,6 +198,14 @@ class PassChangeForm(StyledFormMixin, BasePasswordChangeForm):
     pass
 
 
+class ForgotForm(StyledFormMixin, BasePasswordResetForm):
+    placeholders = {"email": "যে ইমেইল দিয়ে অ্যাকাউন্ট খুলেছেন"}
+
+
+class NewPasswordForm(StyledFormMixin, BaseSetPasswordForm):
+    pass
+
+
 PROFILE_FORMS = {"student": StudentEditForm, "teacher": TeacherProfileForm, "guardian": GuardianEditForm}
 
 
@@ -269,7 +288,7 @@ class QuestionForm(StyledFormMixin, forms.Form):
         for i in range(self.count):
             self.fields[f"answer_{i}"] = forms.CharField(
                 max_length=150, required=i < 2,
-                widget=forms.TextInput(attrs={"class": "input-field", "placeholder": f"Option - {i + 1}"}),
+                widget=forms.TextInput(attrs={"class": "field-input", "placeholder": f"উত্তর {i + 1}"}),
             )
         self.fields["correct_answer"] = forms.TypedChoiceField(
             coerce=int, choices=[(i, i) for i in range(self.count)],
@@ -307,7 +326,7 @@ class MarkSheetForm(StyledFormMixin, forms.Form):
                 min_value=0, max_value=exam.out_of, max_digits=6, decimal_places=2, required=False,
                 initial=old.mark.normalize().__format__("f") if old else None,
                 widget=forms.NumberInput(attrs={
-                    "class": "input-field", "step": "any", "aria-label": f"{student} এর মার্ক",
+                    "class": "field-input", "step": "any", "aria-label": f"{student} এর মার্ক",
                 }),
             )
 
@@ -384,6 +403,172 @@ class FeedbackForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = StudetFeedback
         fields = ["report", "rate_us", "may_publish"]
+
+
+class AbsenceForm(StyledFormMixin, forms.ModelForm):
+    """Leave of a student. ``student`` and ``user`` come from the page, not from the form."""
+
+    class Meta:
+        model = AbsenceNote
+        fields = ["from_date", "to_date", "reason"]
+
+
+# ------------------------------- Office -------------------------------
+class StudentOfficeForm(StyledFormMixin, forms.ModelForm):
+    """Edit a student, and with ``login_phone`` admit a new one at the desk."""
+
+    required_fields = ("s_name", "class_subjects", "batch", "your_subjects")
+    phone_fields = ("guardian_phone", "s_phone")
+
+    class Meta:
+        model = Student
+        fields = ["s_name", "guardian_phone", "s_phone", "guardian_email", "class_subjects", "shift", "batch",
+                  "discount_percent", "your_subjects", "needs_extra_class", "guardian_phone_is_verified"]
+        labels = {"s_name": "শিক্ষার্থীর নাম", "guardian_phone": "অভিভাবকের মোবাইল", "s_phone": "শিক্ষার্থীর মোবাইল",
+                  "guardian_email": "অভিভাবকের ইমেইল", "class_subjects": "শ্রেণী", "shift": "শিফট", "batch": "ব্যাচ",
+                  "guardian_phone_is_verified": "অভিভাবকের মোবাইল যাচাই করা হয়েছে"}
+        widgets = {"your_subjects": forms.CheckboxSelectMultiple}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        batches = Batch.objects.select_related("shift")
+        self.fields["batch"].choices = [("", "---------")] + [
+            (b.pk, f"{b} ({b.seats_left(without=self.instance)}টি খালি)") for b in batches
+        ]
+
+    def clean(self):
+        data = super().clean()
+        level, subjects = data.get("class_subjects"), data.get("your_subjects")
+        if level and subjects:
+            wrong = subjects.exclude(pk__in=level.subjects.all())
+            if wrong:
+                self.add_error("your_subjects", f"{level} শ্রেণীতে নেই: {', '.join(map(str, wrong))}")
+        if data.get("batch") and not data.get("shift"):
+            data["shift"] = data["batch"].shift
+        return data
+
+
+class AdmitForm(StudentOfficeForm):
+    login_phone = forms.CharField(label="লগইনের মোবাইল", max_length=20, help_text="এই নম্বর দিয়ে শিক্ষার্থী লগইন করবে")
+    email = forms.EmailField(label="ইমেইল", required=False)
+    phone_fields = ("login_phone", "guardian_phone", "s_phone")
+    field_order = ["s_name", "login_phone", "guardian_phone", "email"]
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if email and CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে।")
+        return email
+
+
+class RoutineForm(StyledFormMixin, forms.ModelForm):
+    required_fields = ("subject", "teacher", "start_class", "end_class")
+    days = forms.TypedMultipleChoiceField(
+        label="বার", choices=WEEKDAYS, coerce=int, required=False, widget=forms.CheckboxSelectMultiple,
+        help_text="কোনো বার না দিলে প্রতিদিন ধরা হবে",
+    )
+
+    class Meta:
+        model = MakeBatch
+        fields = ["class_name", "batch", "subject", "teacher", "start_class", "end_class", "days"]
+        labels = {"class_name": "শ্রেণী", "batch": "ব্যাচ", "subject": "বিষয়", "teacher": "শিক্ষক",
+                  "start_class": "শুরু", "end_class": "শেষ"}
+        widgets = {name: forms.TimeInput(attrs={"type": "time"}, format="%H:%M") for name in ("start_class", "end_class")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["teacher"].queryset = Teacher.objects.filter(t_approval=True)
+
+
+class ExamForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = CreateExam
+        fields = ["exam_name", "out_of", "exam_date"]
+        labels = {"exam_name": "পরীক্ষার নাম", "out_of": "প্রতি বিষয়ে পূর্ণমান"}
+
+
+class PaymentForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = ["amount", "method", "transaction_id", "paid_on"]
+
+
+class ClassFeeForm(StyledFormMixin, forms.ModelForm):
+    """One extra fee for a whole class, such as an exam fee."""
+
+    level = forms.ModelChoiceField(ClassWithSubject.objects.filter(is_open=True), label="শ্রেণী")
+    field_order = ["level", "kind", "month", "amount", "last_date"]
+
+    class Meta:
+        model = Fee
+        fields = ["kind", "month", "amount", "last_date"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = [c for c in Fee.KINDS if c[0] in ("exam", "other")]
+
+    def save(self):
+        data = self.cleaned_data
+        students = Student.objects.active().filter(class_subjects=data.pop("level"))
+        return len([Fee.objects.create(student=student, **data) for student in students])
+
+
+class MonthlyFeeForm(StyledFormMixin, forms.Form):
+    month = forms.DateField(label="কোন মাসের বেতন", input_formats=["%Y-%m"])
+    last_date = forms.DateField(label="পরিশোধের শেষ তারিখ")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["month"].widget = forms.DateInput(attrs={"type": "month", "class": self.css_class}, format="%Y-%m")
+
+
+class ExpenseForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = Expense
+        fields = ["title", "amount", "spent_on"]
+
+
+class SalaryForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = TeacherPayment
+        fields = ["teacher", "month", "amount", "method", "paid_on"]
+
+
+class AnnouncementForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ["title", "audience", "date", "last_date", "body", "is_pinned"]
+
+
+class SendMessageForm(StyledFormMixin, forms.Form):
+    """A private message to one person, or the same one to a whole batch."""
+
+    student = forms.ModelChoiceField(Student.objects.none(), label="শিক্ষার্থী", required=False)
+    batch = forms.ModelChoiceField(Batch.objects.select_related("shift"), label="অথবা পুরো ব্যাচ", required=False)
+    teacher = forms.ModelChoiceField(Teacher.objects.none(), label="অথবা শিক্ষক", required=False)
+    headline = forms.CharField(label="শিরোনাম", max_length=250)
+    description = forms.CharField(label="বার্তা", max_length=4000, widget=forms.Textarea, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["student"].queryset = Student.objects.active().order_by("s_name")
+        self.fields["teacher"].queryset = Teacher.objects.filter(t_approval=True)
+
+    def clean(self):
+        data = super().clean()
+        if sum(bool(data.get(name)) for name in ("student", "batch", "teacher")) != 1:
+            raise forms.ValidationError("একজন শিক্ষার্থী, একটি ব্যাচ অথবা একজন শিক্ষক: যেকোনো একটি বেছে নিন।")
+        return data
+
+    def save(self):
+        """Returns how many people got it."""
+        data = self.cleaned_data
+        text = {"headline": data["headline"], "description": linebreaks(data["description"], autoescape=True)}
+        if data["teacher"]:
+            MessageForTeacher.objects.create(message_for=data["teacher"], **text)
+            return 1
+        students = [data["student"]] if data["student"] else Student.objects.active().filter(batch=data["batch"])
+        return len([MessageForStudent.objects.create(message_for=student, **text) for student in students])
 
 
 # ------------------------------- Website -------------------------------

@@ -1,31 +1,18 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}{{ slot.subject }}: {{ exam }}{% endblock %}
+{% block sub %}<p>{{ slot.class_name }}, {{ slot.batch.shift }}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'teacher_dashb' 'add_mark' %}">সব বিষয়</a>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="মার্কস প্রদান করুন" search=True %}
-        <p>{{ exam }}, {{ slot.class_name }}, {{ slot.subject }}। পূর্ণমান <b>{{ exam.out_of|bn }}</b>। পরীক্ষা না দিলে বা মার্ক মুছতে চাইলে ঘর খালি রাখুন।</p>
-        <br>
-        <form method="POST">
-            {% csrf_token %}
-            <table>
-                <thead>
-                    <tr><th>নাম</th><th>শিক্ষার্থী আইডি</th><th>মার্ক</th><th>গ্রেড</th></tr>
-                </thead>
-                <tbody>
-                    {% for s, field, mark in form.rows %}
-                    <tr>
-                        <td>{{ s.s_name }}</td>
-                        <td>{{ s.s_id }}</td>
-                        <td>{{ field }}{{ field.errors }}</td>
-                        <td>{{ mark.the_grade|default:"–" }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="4" class="empty">দুঃখিত এই বিষয়টিতে আপনার কোনো শিক্ষার্থী নেই</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% if form.students %}<button class="edit-button" type="submit">সব মার্ক সেভ করুন</button>{% endif %}
-        </form>
-    </div>
-</div>
-{% endblock content %}
+{% box "শিক্ষার্থীদের মার্ক" icon="bxs-pencil" search=True %}
+<p class="muted">পূর্ণমান <b>{{ exam.out_of|bn }}</b>। পরীক্ষা না দিলে বা মার্ক মুছতে চাইলে ঘর খালি রাখুন।</p><br>
+<form method="post">{% csrf_token %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>আইডি</th><th>মার্ক</th><th>গ্রেড</th></tr></thead>
+<tbody>
+{% for s, field, mark in form.rows %}<tr>
+<td><span class="person"><img src="{{ s|picture }}" alt=""><strong>{{ s }}</strong></span></td><td>{{ s.s_id }}</td><td>{{ field }}{{ field.errors }}</td><td>{% if mark %}<span class="badge info">{{ mark.the_grade }}</span>{% else %}–{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এই বিষয়ে আপনার কোনো শিক্ষার্থী নেই।" "bx-group" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if form.students %}<br><button class="btn" type="submit">সব মার্ক সেভ করুন</button>{% endif %}</form>
+{% endbox %}
+{% endblock %}

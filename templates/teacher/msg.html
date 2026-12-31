@@ -1,9 +1,5 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}বার্তা{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="আপনার জন্য সকল বার্তা" %}
-        {% include "components/message_list.html" %}
-    </div>
-</div>
-{% endblock content %}
+{% box "আপনার জন্য সকল বার্তা" icon="bxs-envelope" search=True %}{% include "components/message_list.html" %}{% endbox %}
+{% endblock %}

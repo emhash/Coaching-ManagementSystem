@@ -1,32 +1,13 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}ছুটির আবেদন{% endblock %}
 {% block content %}
-<h1>আপনার সমস্যা লিখে আবেদন করুন</h1>
-<br>
-<div class="bottom-data">
-    <div class="orders">
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">আবেদন করুন</button></form>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="আপনার আবেদনগুলো" %}
-        <table>
-            <thead>
-                <tr><th>কারণ</th><th>কবে থেকে</th><th>কবে পর্যন্ত</th><th>অবস্থা</th></tr>
-            </thead>
-            <tbody>
-                {% for l in leaves %}
-                <tr>
-                    <td>{{ l.reason_for_apply }}</td>
-                    <td>{{ l.from_date|date:"j M Y"|bn|default:"–" }}</td>
-                    <td>{{ l.to_date|date:"j M Y"|bn|default:"–" }}</td>
-                    <td><span class="status-tag {{ l.status }}">{{ l.get_status_display }}</span></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="4" class="empty">এখনো কোনো আবেদন করেননি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% box "নতুন আবেদন" icon="bxs-calendar-minus" %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">আবেদন করুন</button></div></form>{% endbox %}
+{% box "আপনার আবেদনগুলো" icon="bx-history" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>কারণ</th><th>কবে থেকে</th><th>কবে পর্যন্ত</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for l in leaves %}<tr>
+<td>{{ l.reason_for_apply }}</td><td>{{ l.from_date|date:"j M Y"|bn|default:"–" }}</td><td>{{ l.to_date|date:"j M Y"|bn|default:"–" }}</td><td><span class="badge {{ l.status }}">{{ l.get_status_display }}</span></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো আবেদন করেননি।" "bx-calendar-minus" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

@@ -10,6 +10,9 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from attendance.models import AbsenceNote
+from core.schedule import week_of
+from core.text import to_bn_digits
 from fees.models import Fee
 from users.models import (
     CreateExam,
@@ -23,16 +26,21 @@ from users.models import (
     QuizCategory,
     StudetFeedback,
 )
+from website.models import Announcement
 
 from ..decorators import role_required
-from ..forms import FeedbackForm, SubmissionForm
-from ..services import QuizError, result_of, start_quiz, submit_quiz
+from ..forms import AbsenceForm, FeedbackForm, SubmissionForm
+from ..services import QuizError, progress_of, result_of, start_quiz, submit_quiz
 
 
 def notices_for(student):
     return NoticeForStudent.objects.filter(
         Q(student=student) | Q(batch__isnull=False, batch=student.batch_id), notice_last_for__gte=timezone.localdate()
     ).select_related('teacher')
+
+
+def office_notices():
+    return Announcement.objects.showing('public', 'student')
 
 
 def quizzes_for(student):
@@ -48,18 +56,19 @@ def home_page(request, student):
             last_day_of_submit__range=(today, today + timedelta(days=2))
         ).exclude(submissions__student=student),
         'open_quizzes': [q for q in quizzes_for(student).exclude(attempts__student=student) if q.state == 'open'],
-        'notice': notices_for(student),
+        'notice': notices_for(student)[:4],
+        'announcements': office_notices()[:3],
         'due': student.fees.total_due(),
+        'progress': progress_of(student)[-1:],
         'attendance': student.attendance.filter(date__gte=today.replace(day=1)).summary(),
     }
 
 
-def class_page(request, student):
-    return 'student/dash_class.html', {'routine': student.routine()}
-
-
 def routine_page(request, student):
-    return 'student/routine.html', {'routine': student.routine()}
+    routine = list(student.routine())
+    return 'student/routine.html', {
+        'week': week_of(routine), 'today': timezone.localdate().weekday(), 'routine': routine,
+    }
 
 
 def homework_page(request, student):
@@ -90,7 +99,9 @@ def mark_page(request, student):
 
 def result_page(request, student):
     marks = MarksOfStudent.objects.filter(std=student, exam_type__is_published=True).select_related('exam_type')
-    return 'student/dash_result.html', {'marks': marks.order_by('-exam_type', 'subject')}
+    return 'student/dash_result.html', {
+        'marks': marks.order_by('-exam_type', 'subject'), 'progress': progress_of(student),
+    }
 
 
 def quiz_page(request, student):
@@ -111,6 +122,19 @@ def fees_page(request, student):
         'fees': Fee.objects.filter(student=student).with_totals().prefetch_related('payments'),
         'due': student.fees.total_due(),
     }
+
+
+def leave_page(request, student):
+    form = AbsenceForm(request.POST or None, instance=AbsenceNote(student=student, sent_by=request.user))
+    if form.is_valid():
+        form.save()
+        messages.success(request, "আবেদন অফিসে পৌঁছেছে। শিক্ষক হাজিরা নেওয়ার সময় এটি দেখবেন।")
+        return redirect(request.path)
+    return 'student/leave.html', {'form': form, 'notes': student.absence_notes.all(), 'today': timezone.localdate()}
+
+
+def notice_page(request, student):
+    return 'student/notice.html', {'notice': notices_for(student), 'announcements': office_notices()}
 
 
 def card_page(request, student):
@@ -135,11 +159,11 @@ def feedback_page(request, student):
 
 # Pages a guardian can open for the child
 SHARED_PAGES = {
-    'class': class_page, 'routine': routine_page, 'hw': homework_page, 'sheet': sheet_page,
+    'routine': routine_page, 'hw': homework_page, 'sheet': sheet_page,
     'xm_schedule': schedule_page, 'mark': mark_page, 'result': result_page, 'quiz': quiz_page,
-    'attendance': attendance_page, 'fees': fees_page, 'card': card_page,
+    'attendance': attendance_page, 'fees': fees_page, 'card': card_page, 'leave': leave_page,
 }
-PAGES = {**SHARED_PAGES, 'home': home_page, 'message': message_page, 'feedback': feedback_page}
+PAGES = {**SHARED_PAGES, 'home': home_page, 'notice': notice_page, 'message': message_page, 'feedback': feedback_page}
 
 
 def render_page(request, pages, page, student, **extra):
@@ -222,5 +246,6 @@ def quiz_result(request, q_id):
     show_answers = attempt.quiz.end_at is None or attempt.quiz.state == 'over'
     return render(request, 'student/quiz_result.html', {
         'student': student, 'attempt': attempt, 'quiz': attempt.quiz, 'show_answers': show_answers,
+        'score_text': f"{to_bn_digits(attempt.score)}/{to_bn_digits(attempt.quiz.total_marks)}",
         'picked': set(attempt.answers.values_list('answer', flat=True)),
     })

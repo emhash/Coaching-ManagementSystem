@@ -1,219 +1,47 @@
-/* colors */
-@font-face {
-  font-family: bangali;
-  src: url('../font/ok.ttf');
+/* Login page. The animated character is drawn and moved by lin.js. */
+@font-face { font-family: bangali; src: url('../font/ok.ttf'); font-display: swap; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { display: grid; place-items: center; min-height: 100vh; padding: 20px; background: #0d6e96; color: #22343d; font: 17px/1.6 bangali, sans-serif; }
+input, button { font-family: inherit; }
+a { color: #14607f; }
+:focus-visible { outline: 3px solid #4eb8dd; outline-offset: 2px; }
+
+.login-page { display: grid; grid-template-columns: 1fr 440px; width: 100%; max-width: 960px; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0, 30, 50, .35); }
+aside { display: flex; flex-direction: column; gap: 26px; padding: 40px; background: #e3f4fb; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #14455a; text-decoration: none; }
+.brand img { width: 46px; height: 46px; border-radius: 50%; }
+aside h1 { margin-top: auto; font-size: 32px; line-height: 1.35; color: #14455a; }
+aside ul { margin-bottom: auto; list-style: none; }
+aside li { padding: 12px 0; border-top: 1px solid #bfe0ee; }
+aside li b { display: block; color: #14607f; }
+
+form { padding: 28px 34px 30px; }
+.svgContainer { position: relative; width: 170px; height: 170px; margin: 0 auto 18px; border: 2.5px solid #217093; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.svgContainer div { position: relative; width: 100%; height: 100%; }
+.mySVG { position: absolute; inset: 0; width: 100%; height: 100%; }
+.inputGroup { position: relative; margin-bottom: 18px; }
+form label { font-weight: 600; color: #14607f; }
+.inputGroup > label { display: block; margin-bottom: 5px; }
+form input[type=text], form input[type=password] { display: block; width: 100%; height: 52px; padding: 0 16px; border: 2px solid #217093; border-radius: 10px; background: #f3fafd; color: #22343d; font-size: 19px; }
+form input::placeholder { color: #6f8f9d; }
+form input[type=text]:focus, form input[type=password]:focus { outline: 4px solid rgba(78, 184, 221, .35); outline-offset: 0; }
+#showPasswordToggle { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer; }
+#showPasswordToggle input { position: absolute; opacity: 0; }
+#showPasswordToggle .indicator { position: relative; width: 17px; height: 17px; border: 2px solid #217093; border-radius: 4px; background: #f3fafd; }
+#showPasswordToggle input:checked ~ .indicator::after { content: ""; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid #217093; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#showPasswordToggle input:focus-visible ~ .indicator { outline: 3px solid #4eb8dd; }
+.login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-bottom: 18px; }
+.login-row label { display: flex; align-items: center; gap: 8px; font-weight: 400; color: #22343d; }
+.login-row input { width: 18px; height: 18px; accent-color: #217093; }
+form button { width: 100%; height: 54px; border: 0; border-radius: 10px; background: #14607f; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+form button:hover { background: #0c4761; }
+.login-error { padding: 9px 14px; margin-bottom: 16px; border-radius: 10px; background: #fde4e4; color: #9d1220; }
+.login-links { margin-top: 18px; text-align: center; }
+
+@media (max-width: 860px) {
+  .login-page { grid-template-columns: minmax(0, 460px); max-width: 460px; }
+  aside { padding: 16px 24px; }
+  aside h1, aside ul { display: none; }
+  form { padding: 20px 20px 24px; }
+  .svgContainer { width: 130px; height: 130px; }
 }
-
-html {
-    width: 100%;
-    height: 100%;
-  }
-  
-  body {
-    background-color: #007fb1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 100%;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 16px;
-    font-size: 16px;
-    font-family: bangali,"Source Sans Pro", sans-serif;
-    font-weight: 400;
-    -webkit-font-smoothing: antialiased;
-  }
-  
-  form {
-    display: block;
-    width: 100%;
-    max-width: 450px;
-    background-color: #FFF;
-    margin: 0;
-    padding: 1.0em;
-    box-sizing: border-box;
-    border: solid 1px #DDD;
-    border-radius: 0.5em;
-    font-family:bangali,"Source Sans Pro", sans-serif;
-  }
-  form .svgContainer {
-    position: relative;
-    width: 200px;
-    height: 200px;
-    margin: 0 auto 1em;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  form .svgContainer div {
-    position: relative;
-    width: 100%;
-    height: 0;
-    overflow: hidden;
-    border-radius: 50%;
-    padding-bottom: 100%;
-  }
-  form .svgContainer .mySVG {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  form .svgContainer:after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 10;
-    width: inherit;
-    height: inherit;
-    box-sizing: border-box;
-    border: solid 2.5px #217093;
-    border-radius: 50%;
-  }
-  form .inputGroup {
-    margin: 0 0 2em;
-    padding: 0;
-    position: relative;
-  }
-  form .inputGroup:last-of-type {
-    margin-bottom: 0;
-  }
-  form label {
-    margin: 0 0 12px;
-    display: block;
-    font-size: 1.25em;
-    color: #217093;
-    font-weight: 700;
-    font-family: inherit;
-  }
-  form input[type=email], form input[type=text], form input[type=number], form input[type=url], form input[type=search], form input[type=password] {
-    display: block;
-    margin: 0;
-    padding: 0 1em 0;
-    padding: 0.875em 1em 0;
-    background-color: #f3fafd;
-    border: solid 2px #217093;
-    border-radius: 4px;
-    -webkit-appearance: none;
-    box-sizing: border-box;
-    width: 100%;
-    height: 65px;
-    font-size: 1.55em;
-    color: #353538;
-    font-weight: 600;
-    font-family: inherit;
-    transition: box-shadow 0.2s linear, border-color 0.25s ease-out;
-  }
-  form input[type=email]:focus, form input[type=text]:focus, form input[type=number]:focus, form input[type=url]:focus, form input[type=search]:focus, form input[type=password]:focus {
-    outline: none;
-    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
-    border: solid 2px #4eb8dd;
-  }
-  form button {
-    display: block;
-    margin: 0;
-    padding: 0.65em 1em 1em;
-    background-color: #4eb8dd;
-    border: none;
-    border-radius: 4px;
-    box-sizing: border-box;
-    box-shadow: none;
-    width: 100%;
-    height: 65px;
-    font-size: 1.55em;
-    color: #FFF;
-    font-weight: 600;
-    font-family: inherit;
-    transition: background-color 0.2s ease-out;
-  }
-  form button:hover, form button:active {
-    background-color: #217093;
-  }
-  form .inputGroup1 .helper {
-    position: absolute;
-    z-index: 1;
-    font-family: inherit;
-  }
-  form .inputGroup1 .helper1 {
-    top: 0;
-    left: 0;
-    transform: translate(1em, 2.2em) scale(1);
-    transform-origin: 0 0;
-    color: #217093;
-    font-size: 1.55em;
-    font-weight: 400;
-    opacity: 0.65;
-    pointer-events: none;
-    transition: transform 0.2s ease-out, opacity 0.2s linear;
-  }
-  form .inputGroup1.focusWithText .helper {
-    opacity: 0;
-  }
-  form .inputGroup2 input[type=password] {
-    padding: 0.4em 1em 0.5em;
-  }
-  form .inputGroup2 input[type=text] {
-    padding: 0.025em 1em 0;
-  }
-  form .inputGroup2 #showPasswordToggle {
-    display: block;
-    padding: 0 0 0 1.45em;
-    position: absolute;
-    top: 0.25em;
-    right: 0;
-    font-size: 1em;
-  }
-  form .inputGroup2 #showPasswordToggle input {
-    position: absolute;
-    z-index: -1;
-    opacity: 0;
-  }
-  form .inputGroup2 #showPasswordToggle .indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 0.85em;
-    width: 0.85em;
-    background-color: #f3fafd;
-    border: solid 2px #217093;
-    border-radius: 3px;
-  }
-  form .inputGroup2 #showPasswordToggle .indicator:after {
-    content: "";
-    position: absolute;
-    left: 0.25em;
-    top: 0.025em;
-    width: 0.2em;
-    height: 0.3em;
-    border: solid #217093;
-    border-width: 0 3px 3px 0;
-    transform: rotate(45deg);
-    visibility: hidden;
-  }
-  form .inputGroup2 #showPasswordToggle input:checked ~ .indicator:after {
-    visibility: visible;
-  }
-  form .inputGroup2 #showPasswordToggle input:focus ~ .indicator, form .inputGroup2 #showPasswordToggle input:hover ~ .indicator {
-    border-color: #4eb8dd;
-  }
-  form .inputGroup2 #showPasswordToggle input:disabled ~ .indicator {
-    opacity: 0.5;
-  }
-  form .inputGroup2 #showPasswordToggle input:disabled ~ .indicator:after {
-    visibility: hidden;
-  }
-
-  .login-error { color: #c4002f; margin-bottom: 1em; line-height: 1.5; }
-  .login-links { margin-top: 1.4em; text-align: center; line-height: 2; }
-  .login-links a { color: #217093; }
-
-  @media (max-width: 480px), (max-height: 700px) {
-    form .svgContainer { width: 130px; height: 130px; }
-    form .inputGroup { margin-bottom: 1.2em; }
-    form label { font-size: 1.1em; }
-    form input[type=text], form input[type=password], form button { height: 56px; font-size: 1.25em; }
-    form .inputGroup1 .helper1 { font-size: 1.25em; }
-  }

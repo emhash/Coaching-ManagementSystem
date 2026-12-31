@@ -1,26 +1,13 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}বাড়ির কাজ{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="তোমার বিষয় ভিত্তিক বাড়ির কাজ" search=True %}
-        <table>
-            <thead>
-                <tr><th>তোমার বাড়ির কাজ</th><th>বিষয়</th><th>শিক্ষক</th><th>জমা দেওয়ার শেষ দিন</th><th>অবস্থা</th></tr>
-            </thead>
-            <tbody>
-                {% for m, sub in hw %}
-                <tr>
-                    <td>{% if child %}{{ m.title }}{% else %}<a href="{% url 'view_hw' m.id %}">{{ m.title }}</a>{% endif %}</td>
-                    <td>{{ m.subject }}</td>
-                    <td>{{ m.teacher|default:"–" }}</td>
-                    <td>{{ m.last_day_of_submit|date:"j F Y"|bn }}</td>
-                    <td>{% if sub.is_checked %}<span class="status-tag completed">দেখা হয়েছে</span>{% elif sub %}<span class="status-tag completed">জমা হয়েছে</span>{% elif m.is_open %}<span class="status-tag pending">বাকি</span>{% else %}<span class="status-tag absent">জমা হয়নি</span>{% endif %}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="empty">এখনো কোনো বাড়ির কাজ দেওয়া হয়নি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% box "বিষয় ভিত্তিক বাড়ির কাজ" icon="bxs-edit" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>বাড়ির কাজ</th><th>বিষয়</th><th>শিক্ষক</th><th>জমার শেষ দিন</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for m, sub in hw %}<tr>
+<td>{% if child %}{{ m.title }}{% else %}<a href="{% url 'view_hw' m.id %}"><strong>{{ m.title }}</strong></a>{% endif %}</td><td>{{ m.subject }}</td><td>{{ m.teacher|default:"–" }}</td><td>{{ m.last_day_of_submit|date:"j F Y"|bn }}</td><td>{% if sub.is_checked %}<span class="badge good">দেখা হয়েছে</span>{% elif sub %}<span class="badge info">জমা হয়েছে</span>{% elif m.is_open %}<span class="badge pending">বাকি</span>{% else %}<span class="badge bad">জমা হয়নি</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "এখনো কোনো বাড়ির কাজ দেওয়া হয়নি।" "bx-edit" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}
+{% endblock %}

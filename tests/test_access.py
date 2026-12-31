@@ -1,8 +1,9 @@
 """Who can open what."""
+from django.core import mail
 from django.core.files.base import ContentFile
 from django.urls import reverse
 
-from users.models import CustomUser, HomeWork, MessageForStudent, NoteAndSheet, Student
+from users.models import ApplyForLeave, CustomUser, HomeWork, MessageForStudent, NoteAndSheet, Student
 
 from .base import PASSWORD, SchoolCase, make_user
 
@@ -29,9 +30,9 @@ class LoginTests(SchoolCase):
         self.client.force_login(self.student.user)
         self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
 
-    def test_admin_goes_to_admin_panel(self):
+    def test_admin_goes_to_office(self):
         self.client.force_login(self.admin)
-        self.assertRedirects(self.client.get(reverse("authentication")), reverse("admin:index"))
+        self.assertRedirects(self.client.get(reverse("authentication")), reverse("office", args=["home"]))
 
 
 class RegistrationTests(SchoolCase):
@@ -118,3 +119,41 @@ class PageAccessTests(SchoolCase):
         self.assertFalse(HomeWork.objects.exists())
         self.client.post(url, {**data, "subject": self.math.pk})
         self.assertEqual(HomeWork.objects.get().teacher, self.teacher)
+
+
+class TeacherPageTests(SchoolCase):
+    def test_teacher_sees_only_own_students(self):
+        own, other = (reverse("teacher_student", args=[s.pk]) for s in (self.student, self.classmate))
+        self.assertEqual((self.status(self.teacher, own), self.status(self.teacher, other)), (200, 404))
+
+    def test_only_own_homework_can_be_edited(self):
+        homework = HomeWork.objects.create(
+            title="old", hw_detail="x", last_day_of_submit="2030-01-01", for_class=self.level, batch=self.batch,
+            subject=self.math, teacher=self.teacher,
+        )
+        url = reverse("teacher_dashb", args=["hw"]) + f"?edit={homework.pk}"
+        self.assertEqual(self.status(self.teacher2, url), 404)
+        self.client.force_login(self.teacher.user)
+        self.client.post(url, {"title": "new", "hw_detail": "x", "last_day_of_submit": "2030-01-01",
+                               "for_class": self.level.pk, "batch": self.batch.pk, "subject": self.math.pk})
+        homework.refresh_from_db()
+        self.assertEqual((homework.title, HomeWork.objects.count()), ("new", 1))
+
+    def test_leave_paper(self):
+        leave = ApplyForLeave(teacher=self.teacher, reason_for_apply="x", description="x")
+        leave.attachment.save("test-leave.pdf", ContentFile(b"pdf"))
+        self.addCleanup(lambda: leave.attachment.storage.delete(leave.attachment.name))
+        url = reverse("downloadfile", args=["ApplyForLeave", leave.pk])
+        self.assertEqual([self.status(w, url) for w in (self.teacher, self.admin, self.teacher2)], [200, 200, 404])
+        self.assertEqual(self.client.get(reverse("downloadfile", args=["ApplyForLeave", "x"])).status_code, 404)
+
+
+class ForgottenPasswordTests(SchoolCase):
+    def test_reset_by_email(self):
+        self.client.post(reverse("password_reset"), {"email": self.student.user.email})
+        link = next(line for line in mail.outbox[0].body.splitlines() if "/password/new/" in line)
+        page = self.client.get("/" + link.split("/", 3)[3], follow=True)
+        self.client.post(page.request["PATH_INFO"], {"new_password1": "Notun-pass-8", "new_password2": "Notun-pass-8"})
+        self.assertTrue(self.client.login(username=self.student.user.email, password="Notun-pass-8"))
+        self.assertEqual(self.client.post(reverse("password_reset"), {"email": "no@example.com"}).status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)

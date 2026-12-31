@@ -1,16 +1,5 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}শিট ও নোট{% endblock %}
 {% block content %}
-<h1>তোমার জন্য শিট ও নোট</h1>
-<br>
-<div class="my_msg">
-    {% for w in note %}
-    <div class="the_box_uv">
-        <span class="material-icons-sharp"><i class='bx bxs-inbox'></i></span>
-        <span class="grow">{{ w }}<br><small>{{ w.subject }}{% if w.teacher %}, {{ w.teacher }}{% endif %}</small></span>
-        <span class="sign"><a href="{% url 'downloadfile' "NoteAndSheet" w.id %}">Download</a></span>
-    </div>
-    {% empty %}
-    <p class="empty">এখনো কোনো শিট দেওয়া হয়নি।</p>
-    {% endfor %}
-</div>
-{% endblock content %}
+{% box "তোমার বিষয়ের শিট" icon="bxs-file-pdf" search=True %}{% if note %}<ul class="rows">{% for w in note %}<li><i class="row-icon bx bxs-file-pdf"></i><span class="grow"><strong>{{ w }}</strong><small>{{ w.subject }}{% if w.teacher %}, {{ w.teacher }}{% endif %}</small></span><a class="btn plain small" href="{% url 'downloadfile' "NoteAndSheet" w.id %}"><i class="bx bx-download"></i> নামাও</a></li>{% endfor %}</ul>{% else %}{% empty "এখনো কোনো শিট দেওয়া হয়নি।" "bxs-file-pdf" %}{% endif %}{% endbox %}
+{% endblock %}

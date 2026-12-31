@@ -1,0 +1,19 @@
+{% extends 'init/base.html' %}
+{% block title %}পাসওয়ার্ড{% endblock title %}
+{% block content %}
+<section class="signup">
+{% if state == "ask" %}
+    <div class="heading"><h1>পাসওয়ার্ড ভুলে গেছেন?</h1><p>ইমেইল দিন, নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠানো হবে। অফিস থেকে ভর্তি হলে ইমেইল না-ও থাকতে পারে, তখন অফিসে বলুন।</p></div>
+    <form method="post" class="card one" novalidate>{% csrf_token %}{% include "components/site_form.html" %}<button class="btn red">লিংক পাঠান</button></form>
+{% elif state == "new" and validlink %}
+    <div class="heading"><h1>নতুন পাসওয়ার্ড দিন</h1></div>
+    <form method="post" class="card one" novalidate>{% csrf_token %}{% include "components/site_form.html" %}<button class="btn red">পাসওয়ার্ড সেভ করুন</button></form>
+{% elif state == "new" %}
+    <div class="heading"><h1>লিংকটি আর কাজ করছে না</h1><p>লিংক একবারই ব্যবহার করা যায়।</p></div><p class="center"><a class="btn" href="{% url 'password_reset' %}">নতুন লিংক নিন</a></p>
+{% elif state == "sent" %}
+    <div class="heading"><h1>ইমেইল দেখুন</h1><p>এই ইমেইলে অ্যাকাউন্ট থাকলে কয়েক মিনিটের মধ্যে লিংক পাবেন। না পেলে স্প্যাম ফোল্ডার দেখুন{% if site.phone %}, অথবা অফিসে ফোন করুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% endif %}।</p></div>
+{% else %}
+    <div class="heading"><h1>পাসওয়ার্ড বদলানো হয়েছে</h1></div><p class="center"><a class="btn red" href="{% url 'userlogin' %}">লগইন করুন</a></p>
+{% endif %}
+</section>
+{% endblock content %}

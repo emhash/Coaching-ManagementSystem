@@ -2,7 +2,6 @@
 from datetime import datetime, timedelta
 
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Sum
 from django.http import Http404
@@ -12,25 +11,43 @@ from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from attendance.forms import RegisterForm
+from attendance.services import month_sheet
+from core.schedule import week_of
 from users.models import (
     Answer,
     Batch,
-    ClassWithSubject,
     CreateExam,
     HomeWork,
     HomeWorkSubmission,
     MakeBatch,
+    MarksOfStudent,
     NoteAndSheet,
     NoticeForStudent,
     Question,
     QuizCategory,
-    Shift,
     Student,
     Subjects,
 )
+from website.models import Announcement
 
 from ..decorators import role_required
 from ..forms import ApplyLeaveForm, HomeWorkForm, MarkSheetForm, NoteAndSheetForm, NoticeForm, QuestionForm, QuizForm
+
+
+def read_day(text, today):
+    """A date from the address bar; today when it is missing, wrong or in the future."""
+    try:
+        return min(parse_date(text or '') or today, today)
+    except ValueError:
+        return today
+
+
+def read_month(text):
+    """'2026-12' -> the first day of that month; the current month when it is missing or wrong."""
+    try:
+        return datetime.strptime(text or '', '%Y-%m').date()
+    except ValueError:
+        return timezone.localdate().replace(day=1)
 
 
 def routine_of(teacher):
@@ -48,8 +65,12 @@ def home_page(request, teacher):
     return render(request, 'teacher/dashboard.html', {
         'today': today,
         'reminders': [c for c in today if c.start_class and now.time() <= c.start_class <= soon],
-        'newuser': Paginator(new_students, 6).get_page(request.GET.get('page')),
+        'newuser': new_students[:6],
         'to_check': HomeWorkSubmission.objects.filter(homework__teacher=teacher, is_checked=False).count(),
+        'student_count': Student.objects.of_teacher(teacher).count(),
+        'open_exams': CreateExam.objects.filter(is_published=False).count(),
+        'announcements': Announcement.objects.showing('public', 'teacher')[:3],
+        'weekday': now.weekday(),
     })
 
 
@@ -68,15 +89,17 @@ def leave_page(request, teacher):
 
 
 def teaching_page(form_class, template, page, queryset, success):
-    """Homework and notes work the same way: a form on top and the teacher's own list below."""
+    """Homework and notes work the same way: a form on top and the teacher's own list below. ?edit=pk changes one."""
 
     def view(request, teacher):
-        form = form_class(request.POST or None, request.FILES or None, teacher=teacher)
+        edit = request.GET.get('edit', '')
+        old = get_object_or_404(form_class.Meta.model, pk=edit, teacher=teacher) if edit.isdigit() else None
+        form = form_class(request.POST or None, request.FILES or None, teacher=teacher, instance=old)
         if form.is_valid():
             form.save()
-            messages.success(request, success)
+            messages.success(request, "পরিবর্তন সেভ হয়েছে।" if old else success)
             return redirect('teacher_dashb', page)
-        return render(request, template, {'form': form, 'subs': queryset(teacher)})
+        return render(request, template, {'form': form, 'old': old, 'subs': queryset(teacher)})
 
     return view
 
@@ -115,11 +138,10 @@ def wallet_page(request, teacher):
 
 
 def routine_page(request, teacher):
-    return render(request, 'teacher/routine.html', {'routine': routine_of(teacher)})
-
-
-def subject_page(request, teacher):
-    return render(request, 'teacher/your_subject.html', {'subs': routine_of(teacher)})
+    routine = list(routine_of(teacher))
+    return render(request, 'teacher/routine.html', {
+        'week': week_of(routine), 'today': timezone.localdate().weekday(), 'routine': routine,
+    })
 
 
 def notice_page(request, teacher):
@@ -132,59 +154,69 @@ def notice_page(request, teacher):
     return render(request, 'teacher/notice_for_std.html', {'form': form, 'notices': notices})
 
 
-def attendance_page(request, teacher):
-    """?batch=&date= opens the register, POST saves it."""
-    batches = Batch.objects.filter(makebatch__teacher=teacher).select_related('shift').distinct()
+def register_page(request, template, batches, students_of, **extra):
+    """The attendance register, for teachers and for the office. ?batch=&date= opens it, POST saves it.
+
+    ``students_of(batch)`` gives the students this person may mark.
+    """
     today = timezone.localdate()
-    try:
-        day = parse_date(request.GET.get('date', '')) or today
-    except ValueError:
-        day = today
-    day = min(day, today)  # no attendance for tomorrow
+    day = read_day(request.GET.get('date'), today)
     batch_id = request.GET.get('batch', '')
     batch = batches.filter(pk=batch_id).first() if batch_id.isdigit() else None
     form = None
     if batch:
-        students = Student.objects.of_teacher(teacher).filter(batch=batch).select_related('class_subjects')
-        form = RegisterForm(request.POST or None, students=students, day=day)
+        form = RegisterForm(request.POST or None, students=students_of(batch), day=day)
         if form.is_valid():
             form.save(request.user)
             messages.success(request, "হাজিরা সেভ হয়েছে।")
             return redirect(request.get_full_path())
-    return render(request, 'teacher/attendance.html', {
-        'batches': batches, 'batch': batch, 'day': day, 'today': today, 'form': form,
+    return render(request, template, {
+        'batches': batches, 'batch': batch, 'day': day, 'today': today, 'form': form, **extra,
     })
 
 
-# ------------------------------- Marks: shift > class > subject > exam > students -------------------------------
+def batches_of(teacher):
+    return Batch.objects.filter(makebatch__teacher=teacher).select_related('shift').distinct()
+
+
+def attendance_page(request, teacher):
+    return register_page(
+        request, 'teacher/attendance.html', batches_of(teacher),
+        lambda batch: Student.objects.of_teacher(teacher).filter(batch=batch).select_related('class_subjects'),
+    )
+
+
+def sheet_page(request, teacher):
+    """Attendance of a whole month in one table."""
+    batches = batches_of(teacher)
+    batch_id = request.GET.get('batch', '')
+    batch = batches.filter(pk=batch_id).first() if batch_id.isdigit() else batches.first()
+    month = read_month(request.GET.get('month'))
+    days, rows = month_sheet(Student.objects.of_teacher(teacher).filter(batch=batch).order_by('s_name'), month)
+    return render(request, 'teacher/sheet.html', {
+        'batches': batches, 'batch': batch, 'month': month, 'days': days, 'rows': rows,
+    })
+
+
+# ------------------------------- Marks -------------------------------
 def mark_page(request, teacher):
-    shifts = Shift.objects.filter(batch__makebatch__teacher=teacher).distinct()
-    return render(request, 'teacher/add_mark.html', {'data': shifts})
-
-
-@role_required('teacher')
-def add_mark1(request, shift):
-    classes = ClassWithSubject.objects.filter(
-        makebatch__in=MakeBatch.objects.filter(teacher=request.user.teacher, batch__shift=shift)
-    ).distinct()
-    return render(request, 'teacher/add_mark1.html', {'data': classes, 'shift': get_object_or_404(Shift, pk=shift)})
-
-
-@role_required('teacher')
-def add_mark2(request, shift, cls):
-    subjects = Subjects.objects.filter(
-        makebatch__in=MakeBatch.objects.filter(teacher=request.user.teacher, batch__shift=shift, class_name=cls)
-    ).distinct()
-    return render(request, 'teacher/add_mark2.html', {
-        'data': subjects, 'shift': get_object_or_404(Shift, pk=shift), 'c_id': cls,
-    })
-
-
-@role_required('teacher')
-def add_mark3(request, shift, cls, subject):
-    return render(request, 'teacher/add_mark3.html', {
-        'exam': CreateExam.objects.filter(is_published=False), 'shift': shift, 'cls': cls, 'subject': subject,
-    })
+    """Every class and subject of the teacher, with how many marks are written for each open exam."""
+    exams = list(CreateExam.objects.filter(is_published=False))
+    papers = {}
+    for slot in routine_of(teacher).filter(subject__isnull=False):
+        papers.setdefault((slot.batch.shift, slot.class_name, slot.subject), set()).add(slot.batch_id)
+    rows = []
+    for (shift, level, subject), batches in papers.items():
+        students = Student.objects.active().filter(batch__in=batches, class_subjects=level, your_subjects=subject)
+        total = students.count()
+        done = dict(MarksOfStudent.objects.filter(
+            std__in=students, subject=subject.name, exam_type__in=exams
+        ).values_list('exam_type').annotate(Count('pk')))
+        rows.append({
+            'shift': shift, 'level': level, 'subject': subject, 'total': total,
+            'exams': [(exam, done.get(exam.pk, 0)) for exam in exams],
+        })
+    return render(request, 'teacher/add_mark.html', {'rows': rows, 'exams': exams})
 
 
 @role_required('teacher')
@@ -209,7 +241,7 @@ def add_mark4(request, shift, cls, subject, exam):
 PAGES = {
     'home': home_page, 'add_mark': mark_page, 'msg': message_page, 'apply_leave': leave_page, 'hw': homework_page,
     'quiz': quiz_page, 'your_student': student_page, 'wallet': wallet_page, 'routine': routine_page,
-    'your_subject': subject_page, 'note': note_page, 'notice': notice_page, 'attendance': attendance_page,
+    'note': note_page, 'notice': notice_page, 'attendance': attendance_page, 'attendance_sheet': sheet_page,
 }
 
 
@@ -239,6 +271,37 @@ def delete_own(model, page, text):
 delete_notice = delete_own(NoticeForStudent, 'notice', "এই নোটিশটি মুছে ফেলা হয়েছে।")
 delete_note = delete_own(NoteAndSheet, 'note', "এই নোট সফলভাবে মুছে ফেলা হয়েছে।")
 delete_hw = delete_own(HomeWork, 'hw', "এই বাড়ির কাজটি মুছে ফেলা হয়েছে।")
+
+
+@role_required('teacher')
+@require_POST
+def delete_quiz(request, q_id):
+    quiz = get_object_or_404(QuizCategory, pk=q_id, teacher=request.user.teacher)
+    if quiz.is_locked:
+        messages.error(request, "শিক্ষার্থীরা অংশ নিয়েছে, তাই কুইজটি মোছা যাবে না।")
+    else:
+        quiz.delete()
+        messages.success(request, "কুইজটি মুছে ফেলা হয়েছে।")
+    return redirect('teacher_dashb', 'quiz')
+
+
+@role_required('teacher')
+def teacher_student(request, pk):
+    """One of the teacher's own students: attendance, homework and marks in this teacher's subjects."""
+    teacher = request.user.teacher
+    student = get_object_or_404(Student.objects.of_teacher(teacher).select_related('class_subjects', 'batch'), pk=pk)
+    subjects = Subjects.objects.filter(makebatch__teacher=teacher).distinct()
+    homework = HomeWork.objects.for_student(student).filter(teacher=teacher)
+    done = {s.homework_id: s for s in student.submissions.filter(homework__in=homework)}
+    return render(request, 'teacher/student.html', {
+        'student': student,
+        'attendance': student.attendance.summary(),
+        'records': student.attendance.all()[:10],
+        'marks': MarksOfStudent.objects.filter(
+            std=student, subject__in=subjects.values('name')
+        ).select_related('exam_type').order_by('-exam_type'),
+        'homework': [(hw, done.get(hw.pk)) for hw in homework[:10]],
+    })
 
 
 # ------------------------------- Homework check -------------------------------

@@ -1,23 +1,16 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}সন্তানদের খবর{% endblock %}
 {% block content %}
-<div class="header"><div class="left"><h1>সন্তানদের খবর</h1></div></div>
+{% if announcements %}{% url 'guardian_dashb' 'notice' as link %}{% box "অফিসের নোটিশ" icon="bxs-megaphone" link=link link_text="সব দেখুন" %}{% include "components/announcements.html" %}{% endbox %}{% endif %}
 {% for row in children %}{% with child=row.child %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title=child.s_name %}
-        <p>{{ child.class_subjects }}, {{ child.batch|default:"ব্যাচ ঠিক হয়নি" }}, আইডি {{ child.s_id }}</p>
-        <br>
-        <div class="figures">
-            <div>এ মাসে উপস্থিতি<b>{% if row.attendance.percent is None %}–{% else %}{{ row.attendance.percent|bn }}%{% endif %}</b></div>
-            <div>বেতন বাকি<b>{{ row.due|money }}</b></div>
-        </div>
-        {% for n in row.notice %}<p style="margin-top:12px"><i class='bx bxs-bell' style="font-size:1rem"></i> {{ n.notice }} ({{ n.teacher }})</p>{% endfor %}
-        <br>
-        {% include "student/cards.html" %}
-    </div>
+{% box %}
+<div class="box-head"><img src="{{ child|picture }}" alt="" width="46" height="46" style="border-radius:50%;object-fit:cover"><h2>{{ child }}<small class="muted" style="display:block;font-size:14.5px;font-weight:400">{{ child.class_subjects }}, {{ child.batch|default:"ব্যাচ ঠিক হয়নি" }}, আইডি {{ child.s_id }}</small></h2></div>
+<div class="stats">
+{% if row.attendance.percent is None %}{% stat "এ মাসে উপস্থিতি" "–" "bxs-user-check" %}{% else %}{% stat "এ মাসে উপস্থিতি" row.attendance.percent|bn|add:"%" "bxs-user-check" "good" %}{% endif %}
+{% if row.due %}{% stat "বেতন বাকি" row.due|money "bxs-wallet" "bad" %}{% else %}{% stat "বেতন" "বাকি নেই" "bxs-wallet" "good" %}{% endif %}
 </div>
-{% endwith %}
-{% empty %}
-<p class="empty">এখনো কোনো সন্তান যুক্ত নেই, অথবা ভর্তির অনুমোদন বাকি। অফিসে শিক্ষার্থীর আইডি জানান।</p>
-{% endfor %}
-{% endblock content %}
+{% include "student/cards.html" %}
+{% if row.notice %}<h3>শিক্ষকের নোটিশ</h3>{% include "student/notice_rows.html" with notice=row.notice %}{% endif %}
+{% endbox %}
+{% endwith %}{% empty %}{% box %}{% empty "এখনো কোনো সন্তান যুক্ত নেই, অথবা ভর্তির অনুমোদন বাকি। অফিসে শিক্ষার্থীর আইডি জানান।" "bx-group" %}{% endbox %}{% endfor %}
+{% endblock %}

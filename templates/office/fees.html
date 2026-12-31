@@ -1,0 +1,24 @@
+{% extends 'panel/base.html' %}
+{% block title %}বেতন ও ফি{% endblock %}
+{% block content %}
+<div class="stats">{% stat "মোট বাকি" total_due|money "bxs-wallet" "bad" %}{% stat "মেয়াদ পার হয়েছে" late_count|bn|add:"টি" "bxs-time" "warn" "?state=late" %}{% stat "এ মাসে আদায়" month_money.income|money "bxs-bank" "good" %}</div>
+{% if perms.fees.add_fee %}<div class="halves">
+<details class="box"{% if monthly.errors %} open{% endif %}><summary><i class="bx bx-calendar-plus"></i> মাসের বেতন ধরুন</summary><p class="muted">সব নিয়মিত শিক্ষার্থীর জন্য একবার করে ধরা হবে, ছাড় নিজে থেকেই বাদ যাবে। দুবার চাপলেও ডবল হবে না।</p><br><form method="post">{% csrf_token %}<input type="hidden" name="action" value="monthly">{% form_fields monthly %}<button class="btn">বেতন ধরুন</button></form></details>
+<details class="box"{% if extra.errors %} open{% endif %}><summary><i class="bx bx-plus-circle"></i> পুরো ক্লাসের পরীক্ষার ফি বা অন্যান্য</summary><form method="post">{% csrf_token %}<input type="hidden" name="action" value="class">{% form_fields extra %}<button class="btn">ফি ধরুন</button></form></details>
+</div>{% endif %}
+<form method="get" class="box filters">
+<div class="field"><label for="q">নাম, আইডি বা মোবাইল</label><input class="field-input" type="search" id="q" name="q" value="{{ q }}"></div>
+<div class="field"><label for="level">শ্রেণী</label><select class="field-input" id="level" name="level"><option value="">সব</option>{% for l in levels %}<option value="{{ l.pk }}"{% if l == level %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label for="month">মাস</label><input class="field-input" type="month" id="month" name="month" value="{{ request.GET.month }}"></div>
+<div class="field"><label for="state">অবস্থা</label><select class="field-input" id="state" name="state"><option value="due">বাকি আছে</option><option value="late"{% if state == "late" %} selected{% endif %}>মেয়াদ পার হয়েছে</option><option value="all"{% if state == "all" %} selected{% endif %}>সব</option></select></div>
+<button class="btn">খুঁজুন</button><button class="btn plain" name="csv" value="1"><i class="bx bx-download"></i> Excel (CSV)</button></form>
+{% box "হিসাব" icon="bxs-receipt" %}
+{% if sms and page.object_list and perms.fees.change_fee %}<form method="post" data-ask="এই তালিকার যাদের বাকি আছে সবার অভিভাবককে SMS পাঠাবেন?" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="action" value="sms"><button class="btn small">তালিকার সবাইকে SMS মনে করিয়ে দিন</button></form>{% endif %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিক্ষার্থী</th><th>ফি</th><th>মোট</th><th>দেওয়া</th><th>বাকি</th><th>শেষ তারিখ</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for f in page %}<tr>
+<td><a href="{% url 'office_student' f.student_id %}"><strong>{{ f.student }}</strong></a><br><small class="muted">{{ f.student.class_subjects }}</small></td><td>{{ f|bn }}</td><td>{{ f.payable|money }}</td><td>{{ f.paid|money }}</td><td><b>{{ f.due|money }}</b></td><td>{{ f.last_date|date:"j M Y"|bn }}</td><td><span class="badge fee {{ f.status.0 }}">{{ f.status.1 }}</span></td><td><div class="buttons">{% if f.due > 0 %}{% if perms.fees.add_payment %}<a class="btn small" href="{% url 'collect' f.pk %}">টাকা নিন</a>{% endif %}{% with link=f.student.guardian_phone|whatsapp:f.reminder %}{% if link %}<a class="btn green small" href="{{ link }}" target="_blank" rel="noopener" title="হোয়াটসঅ্যাপে মনে করিয়ে দিন"><i class="bx bxl-whatsapp"></i> জানান</a>{% endif %}{% endwith %}{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="8">{% empty "এই তালিকায় কিছু নেই।" "bx-check-circle" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

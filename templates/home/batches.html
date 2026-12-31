@@ -1,0 +1,7 @@
+<section class="batches" id="batches">
+    <div class="heading"><h2>এখন যেসব ব্যাচ চলছে</h2></div>
+    <div class="grid">
+        {% for row in batches %}<div class="box"><h3>{{ row.batch }}</h3><p>{{ row.classes|join:", " }}</p>{% if row.start %}<p><i class="fas fa-clock"></i> {{ row.start|clock }} থেকে {{ row.end|clock }}</p>{% endif %}
+            <p>{% if row.free > 0 %}<span class="tag green">{{ row.free|bn }}টি আসন খালি</span>{% else %}<span class="tag">আসন পূর্ণ</span>{% endif %}</p></div>{% endfor %}
+    </div>
+</section>

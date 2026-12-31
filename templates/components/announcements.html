@@ -1,0 +1,1 @@
+{% if announcements %}<ul class="rows">{% for a in announcements %}<li><i class="row-icon bx {% if a.is_pinned %}bxs-pin{% else %}bxs-megaphone{% endif %}"></i><span class="grow"><strong>{{ a.title }}</strong>{% if a.body %}<span class="pre">{{ a.body }}</span>{% endif %}<small>অফিস, {{ a.date|date:"j F Y"|bn }}</small></span></li>{% endfor %}</ul>{% endif %}

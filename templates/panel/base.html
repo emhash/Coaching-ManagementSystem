@@ -1,0 +1,57 @@
+{# The frame of all four panels: student, guardian, teacher and office. A page fills title, sub, actions and content. #}
+{% load static %}<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site.name }}</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="shortcut icon" href="{% static 'image/favicon.ico' %}" type="image/x-icon">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+</head>
+<body class="panel {{ user.role|default:'office' }}">
+<script>try { if (localStorage.getItem('dark') === '1') document.body.classList.add('dark'); if (localStorage.getItem('menu') === 'small') document.body.classList.add('menu-small'); } catch (e) {}</script>
+<div class="overlay"></div>
+
+<aside class="sidebar" aria-label="মেনু">
+    <a href="{% url 'authentication' %}" class="brand"><img src="{% static 'image/coaching.png' %}" alt=""><span>CS<b>Dash</b></span></a>
+    <nav>{% panel_menu %}</nav>
+    <ul class="foot">
+        {% if user.role %}{% url 'edit_profile' as settings_url %}<li{% if request.path == settings_url %} class="active"{% endif %}><a href="{{ settings_url }}" title="সেটিংস"><i class="bx bxs-cog"></i><span>সেটিংস</span></a></li>
+        {% elif user.is_staff %}<li><a href="{% url 'admin:index' %}" title="সব সেটিংস"><i class="bx bxs-cog"></i><span>সব সেটিংস</span></a></li>{% endif %}
+        <li><a href="{% url 'logout' %}" class="logout" data-post title="লগআউট"><i class="bx bx-log-out-circle"></i><span>লগআউট</span></a></li>
+    </ul>
+</aside>
+
+<div class="page">
+    <div class="topbar">
+        <button type="button" class="icon-button menu-button" aria-label="মেনু" aria-expanded="false"><i class="bx bx-menu"></i></button>
+        <form class="page-search" role="search" hidden>
+            <input type="search" placeholder="এই পাতায় খুঁজুন" aria-label="এই পাতায় খুঁজুন">
+            <button type="submit" aria-label="খুঁজুন"><i class="bx bx-search"></i></button>
+        </form>
+        <label class="dark-switch" title="ডার্ক মোড"><input type="checkbox" aria-label="ডার্ক মোড"><i class="bx bxs-sun"></i><i class="bx bxs-moon"></i></label>
+        {% if user.role == "student" or user.role == "teacher" %}
+        <a href="{% if user.role == 'student' %}{% url 'student_dashb' 'message' %}{% else %}{% url 'teacher_dashb' 'msg' %}{% endif %}" class="icon-button" aria-label="বার্তা"><i class="bx bxs-bell"></i>{% if badges.messages %}<b class="count">{{ badges.messages|bn }}</b>{% endif %}</a>
+        {% endif %}
+        <a href="{% if user.role %}{% url 'edit_profile' %}{% else %}{% url 'office' 'home' %}{% endif %}" class="who">
+            <span><b>{{ user.profile.name|default:"অফিস" }}</b><small>{% if user.role == "student" %}শিক্ষার্থী{% elif user.role == "teacher" %}শিক্ষক{% elif user.role == "guardian" %}অভিভাবক{% else %}{{ user.email }}{% endif %}</small></span>
+            <img src="{{ user.profile|picture }}" alt="">
+        </a>
+    </div>
+
+    <main>
+        <header class="page-head">
+            <div><h1>{% block title %}{{ site.short_name }}{% endblock %}</h1>{% block sub %}{% if child %}<p>{{ child }}, {{ child.class_subjects }}</p>{% endif %}{% endblock %}</div>
+            <div class="actions no-print">{% block actions %}{% endblock %}</div>
+        </header>
+        {% include "components/messages.html" %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="{% static 'js/common.js' %}"></script>
+<script src="{% static 'js/panel.js' %}"></script>
+</body>
+</html>

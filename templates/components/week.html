@@ -1,0 +1,5 @@
+{# week: from core.schedule.week_of; show_class / show_teacher / show_batch choose the small text; today: weekday number #}
+<div class="week">
+{% for number, name, slots in week %}<div class="day{% if number == today %} today{% endif %}"><h3>{{ name }}{% if number == today %} <span class="badge info">আজ</span>{% endif %}</h3>
+{% for c in slots %}<div class="slot"><time>{{ c.start_class|clock }}{% if c.end_class %} – {{ c.end_class|clock }}{% endif %}</time><strong>{{ c.subject|default:"–" }}</strong><small>{% if show_class %}{{ c.class_name }}{% endif %}{% if show_batch %}{% if show_class %}, {% endif %}{{ c.batch }}{% endif %}{% if show_teacher %}{% if show_batch or show_class %}, {% endif %}{{ c.teacher|default:"শিক্ষক ঠিক হয়নি" }}{% endif %}</small></div>{% empty %}<p>ক্লাস নেই</p>{% endfor %}</div>{% endfor %}
+</div>

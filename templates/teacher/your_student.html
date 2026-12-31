@@ -1,27 +1,13 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}শিক্ষার্থীরা{% endblock %}
+{% block sub %}<p>নামে চাপলে হাজিরা, মার্ক ও বাড়ির কাজ একসাথে দেখা যাবে।</p>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="আপনার শিক্ষার্থীরা" search=True %}
-        <table>
-            <thead>
-                <tr><th>নাম</th><th>আইডি</th><th>শ্রেণী</th><th>ব্যাচ</th><th>অভিভাবকের নাম্বার</th><th>শেষ অ্যাক্টিভ</th></tr>
-            </thead>
-            <tbody>
-                {% for s in students %}
-                <tr>
-                    <td>{{ s.s_name }}{% if s.needs_extra_class %} <span class="status-tag pending">এক্সট্রা ক্লাস</span>{% endif %}</td>
-                    <td>{{ s.s_id }}</td>
-                    <td>{{ s.class_subjects }}</td>
-                    <td>{{ s.batch }}</td>
-                    <td><a href="tel:{{ s.guardian_phone }}">{{ s.guardian_phone }}</a></td>
-                    <td>{{ s.user.last_login|ago }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="empty">রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের এখানে দেখা যাবে।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% box "যাদের আপনি পড়ান" icon="bxs-group" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>আইডি</th><th>শ্রেণী</th><th>ব্যাচ</th><th>অভিভাবক</th><th>শেষ লগইন</th></tr></thead>
+<tbody>
+{% for s in students %}<tr>
+<td><a class="person" href="{% url 'teacher_student' s.pk %}"><img src="{{ s|picture }}" alt=""><span><strong>{{ s }}</strong>{% if s.needs_extra_class %}<small><span class="badge warn">এক্সট্রা ক্লাস</span></small>{% endif %}</span></a></td><td>{{ s.s_id }}</td><td>{{ s.class_subjects }}</td><td>{{ s.batch }}</td><td><a href="tel:{{ s.guardian_phone }}">{{ s.guardian_phone }}</a></td><td>{{ s.user.last_login|ago }}</td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের এখানে দেখা যাবে।" "bx-group" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

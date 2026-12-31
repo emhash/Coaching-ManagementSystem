@@ -1,17 +1,15 @@
 {% extends 'init/base.html' %}
-
 {% block title %}ভর্তি{% endblock title %}
 {% block content %}
-
-<section class="blogs">
-    <div class="heading">
-        <h3>আপনার অবস্থান নির্ধারণ করুন। </h3>
-    </div>
+<section class="signup">
+    {% include "registration/steps.html" %}
+    <div class="heading"><h1>আপনি কে?</h1><p>যেটি আপনার জন্য ঠিক সেটিতে চাপুন।</p></div>
     <form method="post" class="role-list">
         {% csrf_token %}
-        <button name="role" value="student" type="submit"><i class="fas fa-user-graduate"></i><strong>শিক্ষার্থী</strong><span>ভর্তি হতে চাই, বা এখানে পড়ি</span></button>
-        <button name="role" value="guardian" type="submit"><i class="fas fa-user-friends"></i><strong>অভিভাবক</strong><span>সন্তানের হাজিরা, ফল ও বেতন দেখব</span></button>
-        <button name="role" value="teacher" type="submit"><i class="fas fa-chalkboard-teacher"></i><strong>শিক্ষক / শিক্ষিকা</strong><span>এখানে পড়াই</span></button>
+        <button name="role" value="student" type="submit"><i class="icon fas fa-user-graduate"></i><strong>শিক্ষার্থী</strong><span>ভর্তি হতে চাই, বা এখানে পড়ি</span></button>
+        <button name="role" value="guardian" type="submit"><i class="icon fas fa-user-friends"></i><strong>অভিভাবক</strong><span>সন্তানের হাজিরা, ফল ও বেতন দেখব। সন্তানের আইডি লাগবে।</span></button>
+        <button name="role" value="teacher" type="submit"><i class="icon fas fa-chalkboard-teacher"></i><strong>শিক্ষক / শিক্ষিকা</strong><span>এখানে পড়াই</span></button>
     </form>
+    <p class="center">অ্যাকাউন্ট আছে? <a href="{% url 'userlogin' %}">লগইন করুন</a></p>
 </section>
 {% endblock content %}

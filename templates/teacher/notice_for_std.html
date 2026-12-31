@@ -1,32 +1,13 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}নোটিশ{% endblock %}
 {% block content %}
-<h1>শিক্ষার্থীদের নোটিশ পাঠান</h1>
-<br>
-<div class="bottom-data">
-    <div class="orders">
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">নোটিশ পাঠান</button></form>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="যেসব নোটিশ এ পর্যন্ত দিয়েছেন" search=True %}
-        <table>
-            <thead>
-                <tr><th>নোটিশ</th><th>কাকে</th><th>শেষ দিন</th><th>মুছুন</th></tr>
-            </thead>
-            <tbody>
-                {% for N in notices %}
-                <tr>
-                    <td>{{ N.notice }}</td>
-                    <td>{{ N.receiver }}</td>
-                    <td>{{ N.notice_last_for|date:"j M Y"|bn }}</td>
-                    <td><form action="{% url 'delete_notice' N.uid %}" method="POST">{% csrf_token %}<button type="submit" class="edit-button red">মুছুন</button></form></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="4" class="empty">এখনো কোনো নোটিশ দেননি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% box "শিক্ষার্থীদের নোটিশ পাঠান" icon="bxs-megaphone" %}<form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">নোটিশ পাঠান</button></div></form>{% endbox %}
+{% box "যেসব নোটিশ এ পর্যন্ত দিয়েছেন" icon="bx-history" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নোটিশ</th><th>কাকে</th><th>শেষ দিন</th><th></th></tr></thead>
+<tbody>
+{% for N in notices %}<tr>
+<td>{{ N.notice }}</td><td>{{ N.receiver }}</td><td>{{ N.notice_last_for|date:"j M Y"|bn }}</td><td><div class="buttons"><form action="{% url 'delete_notice' N.uid %}" method="post" data-ask="এই নোটিশটি মুছবেন?">{% csrf_token %}<button type="submit" class="btn danger small">মুছুন</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো নোটিশ দেননি।" "bxs-megaphone" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

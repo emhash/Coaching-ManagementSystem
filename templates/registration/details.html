@@ -1,0 +1,9 @@
+{% extends 'init/base.html' %}
+{% block title %}তথ্য{% endblock title %}
+{% block content %}
+<section class="signup">
+    {% include "registration/steps.html" %}
+    <div class="heading"><h1>{% if user.role == "teacher" %}শিক্ষকের তথ্য{% elif user.role == "guardian" %}অভিভাবকের তথ্য{% else %}শিক্ষার্থীর তথ্য{% endif %}</h1>{% if user.role == "guardian" %}<p>সন্তানের আইডি কার্ডে আইডি লেখা আছে। না পেলে অফিসে জিজ্ঞেস করুন।</p>{% endif %}</div>
+    <form method="post" class="card" novalidate>{% csrf_token %}{% include "components/site_form.html" %}<button type="submit" class="btn red">{% if user.role == "student" %}পরবর্তী ধাপ: বিষয় বাছাই{% else %}তথ্য জমা দিন{% endif %}</button></form>
+</section>
+{% endblock content %}

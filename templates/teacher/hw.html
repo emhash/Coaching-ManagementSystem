@@ -1,35 +1,14 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}বাড়ির কাজ{% endblock %}
 {% block content %}
-<h1>বাড়ির কাজ দিন</h1>
-<br>
-<div class="bottom-data">
-    <div class="orders">
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">বাড়ির কাজ দিন</button></form>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="যেসব বাড়ির কাজ দিয়েছেন" search=True %}
-        <table>
-            <thead>
-                <tr><th>শিরোনাম</th><th>শ্রেণী</th><th>বিষয়</th><th>ব্যাচ</th><th>শেষ দিন</th><th>জমা</th><th>মুছুন</th></tr>
-            </thead>
-            <tbody>
-                {% for s in subs %}
-                <tr>
-                    <td>{{ s.title }}</td>
-                    <td>{{ s.for_class }}</td>
-                    <td>{{ s.subject }}</td>
-                    <td>{{ s.batch }}</td>
-                    <td>{{ s.last_day_of_submit|date:"j M"|bn }}</td>
-                    <td><a href="{% url 'check_hw' s.pk %}">{{ s.got|bn }}টি, দেখুন</a></td>
-                    <td><form action="{% url 'delete_hw' s.id %}" method="POST">{% csrf_token %}<button type="submit" class="edit-button red">মুছুন</button></form></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="7" class="empty">এখনো কোনো বাড়ির কাজ দেননি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+<details class="box"{% if form.errors or old or not subs %} open{% endif %}><summary><i class="bx bx-plus-circle"></i> {% if old %}{{ old }}: পরিবর্তন করুন{% else %}নতুন বাড়ির কাজ দিন{% endif %}</summary><form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">{% if old %}পরিবর্তন সেভ করুন{% else %}বাড়ির কাজ দিন{% endif %}</button>{% if old %}<a class="btn plain" href="{{ request.path }}">বাদ দিন</a>{% endif %}</div></form></details>
+{% box "যেসব বাড়ির কাজ দিয়েছেন" icon="bxs-edit" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিরোনাম</th><th>শ্রেণী</th><th>বিষয়</th><th>ব্যাচ</th><th>শেষ দিন</th><th>জমা</th><th></th></tr></thead>
+<tbody>
+{% for s in subs %}<tr>
+<td><strong>{{ s.title }}</strong></td><td>{{ s.for_class }}</td><td>{{ s.subject }}</td><td>{{ s.batch }}</td><td>{{ s.last_day_of_submit|date:"j M"|bn }}</td><td><a href="{% url 'check_hw' s.pk %}">{{ s.got|bn }}টি জমা, দেখুন</a></td>
+<td><div class="buttons"><a class="btn plain small" href="?edit={{ s.pk }}">বদলান</a><form action="{% url 'delete_hw' s.id %}" method="post" data-ask="এই বাড়ির কাজ ও জমা দেওয়া সব উত্তর মুছে যাবে। মুছবেন?">{% csrf_token %}<button type="submit" class="btn danger small">মুছুন</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="7">{% empty "এখনো কোনো বাড়ির কাজ দেননি।" "bx-edit" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

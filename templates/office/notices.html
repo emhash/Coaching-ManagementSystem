@@ -1,0 +1,13 @@
+{% extends 'panel/base.html' %}
+{% block title %}নোটিশ বোর্ড{% endblock %}
+{% block content %}
+<details class="box"{% if form.errors or old or not page.object_list %} open{% endif %}><summary><i class="bx bx-plus-circle"></i> {% if old %}নোটিশ বদলান{% else %}নতুন নোটিশ{% endif %}</summary><form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">সেভ করুন</button>{% if old %}<a class="btn plain" href="{{ request.path }}">বাদ দিন</a>{% endif %}</div></form></details>
+{% box "সব নোটিশ" icon="bxs-megaphone" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নোটিশ</th><th>কারা দেখবে</th><th>দেখাবে</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for n in page %}<tr>
+<td><strong>{{ n }}</strong>{% if n.is_pinned %} <span class="badge info">উপরে</span>{% endif %}</td><td>{{ n.get_audience_display }}</td><td>{{ n.date|date:"j M"|bn }}{% if n.last_date %} – {{ n.last_date|date:"j M"|bn }}{% endif %}</td><td>{% if n.date > today %}<span class="badge info">পরে আসবে</span>{% elif n.last_date and n.last_date < today %}<span class="badge">শেষ</span>{% else %}<span class="badge good">দেখাচ্ছে</span>{% endif %}</td><td><div class="buttons"><a class="btn plain small" href="?edit={{ n.pk }}">বদলান</a><form method="post" data-ask="এই নোটিশটি মুছবেন?">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ n.pk }}"><button class="btn danger small">মুছুন</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "এখনো কোনো নোটিশ নেই।" "bx-megaphone" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

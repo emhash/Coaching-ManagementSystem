@@ -1,13 +1,3 @@
-<div class="my_msg">
-{% for m in all_message %}
-    <a href="{% url "seen_message" m.id %}">
-        <div class="{% if m.visited %}the_box_v{% else %}the_box_uv{% endif %}">
-            <span class="material-icons-sharp"><i class='bx bxs-message-alt-dots{% if not m.visited %} bx-tada{% endif %}'></i></span>
-            <span class="grow">{{ m.headline }}</span>
-            {% if m.visited %}<i class='bx bx-check-double'></i>{% else %}<span class="sign">NEW</span>{% endif %}
-        </div>
-    </a>
-{% empty %}
-    <p class="empty">এখনো কোনো বার্তা নেই।</p>
-{% endfor %}
-</div>
+{% if all_message %}<ul class="rows">
+{% for m in all_message %}<li><a class="row-link" href="{% url 'seen_message' m.id %}"><i class="row-icon bx {% if m.visited %}bx-envelope-open{% else %}bxs-envelope{% endif %}"></i><span class="grow">{% if m.visited %}{{ m.headline }}{% else %}<strong>{{ m.headline }}</strong>{% endif %}<small>{{ m.upload_at|date:"j F Y"|bn }}</small></span>{% if not m.visited %}<span class="badge bad">নতুন</span>{% endif %}<i class="bx bx-chevron-right"></i></a></li>{% endfor %}
+</ul>{% else %}{% empty "এখনো কোনো বার্তা নেই।" "bx-envelope" %}{% endif %}

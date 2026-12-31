@@ -1,0 +1,30 @@
+{% extends 'panel/base.html' %}
+{% block title %}অনুমোদন{% endblock %}
+{% block sub %}<p>অনুমোদনের আগে অভিভাবকের মোবাইলে কথা বলে নিন।</p>{% endblock %}
+{% block content %}
+{% box "শিক্ষার্থী" icon="bxs-graduation" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>শ্রেণী</th><th>বিষয়</th><th>অভিভাবক</th><th>আবেদন</th><th>ব্যাচ ও সিদ্ধান্ত</th></tr></thead>
+<tbody>
+{% for s in students %}<tr>
+<td><strong>{{ s }}</strong><br><small class="muted">আইডি {{ s.s_id }}</small></td><td>{{ s.class_subjects }}{% if s.shift %}, {{ s.shift }}{% endif %}</td><td>{{ s.your_subjects.all|join:", " }}</td><td><a href="tel:{{ s.guardian_phone }}">{{ s.guardian_phone }}</a></td><td>{{ s.created_at|ago }}</td>
+<td><form method="post" class="buttons">{% csrf_token %}<input type="hidden" name="kind" value="student"><input type="hidden" name="id" value="{{ s.pk }}"><select class="field-input" name="batch" aria-label="ব্যাচ" style="max-width:210px" required>{% for b, left in batches %}<option value="{{ b.pk }}"{% if b == s.batch %} selected{% endif %}{% if left < 1 %} disabled{% endif %}>{{ b }} ({{ left|bn }}টি খালি)</option>{% endfor %}</select><button class="btn small" name="action" value="approve">অনুমোদন দিন</button><button class="btn danger small" name="action" value="refuse">বাতিল</button></form></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "কোনো শিক্ষার্থীর আবেদন বাকি নেই।" "bx-check-circle" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+<div class="halves">{% box "শিক্ষক" icon="bxs-chalkboard" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>যোগ্যতা</th><th>মোবাইল</th><th></th></tr></thead>
+<tbody>
+{% for t in teachers %}<tr>
+<td><strong>{{ t }}</strong></td><td>{{ t.qualification|default:t.teacher_background }}</td><td><a href="tel:{{ t.user.phone_number }}">{{ t.user.phone_number }}</a></td><td><form method="post" class="buttons">{% csrf_token %}<input type="hidden" name="kind" value="teacher"><input type="hidden" name="id" value="{{ t.pk }}"><button class="btn small" name="action" value="approve">অনুমোদন দিন</button><button class="btn danger small" name="action" value="refuse">বাতিল</button></form></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "কোনো শিক্ষকের আবেদন বাকি নেই।" "bx-check-circle" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% box "অভিভাবক" icon="bxs-group" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>সন্তান</th><th>মোবাইল</th><th></th></tr></thead>
+<tbody>
+{% for g in guardians %}<tr>
+<td><strong>{{ g }}</strong></td><td>{{ g.children.all|join:", " }}</td><td><a href="tel:{{ g.user.phone_number }}">{{ g.user.phone_number }}</a></td><td><form method="post" class="buttons">{% csrf_token %}<input type="hidden" name="kind" value="guardian"><input type="hidden" name="id" value="{{ g.pk }}"><button class="btn small" name="action" value="approve">অনুমোদন দিন</button><button class="btn danger small" name="action" value="refuse">বাতিল</button></form></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "কোনো অভিভাবকের আবেদন বাকি নেই।" "bx-check-circle" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}</div>
+{% endblock %}

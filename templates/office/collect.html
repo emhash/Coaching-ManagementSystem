@@ -1,0 +1,8 @@
+{% extends 'panel/base.html' %}
+{% block title %}টাকা নিন{% endblock %}
+{% block sub %}<p>{{ fee.student }}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'office' 'fees' %}">বেতনের তালিকা</a>{% endblock %}
+{% block content %}
+<div class="halves">{% box "যে ফি" icon="bxs-receipt" %}<dl class="pairs"><dt>শিক্ষার্থী</dt><dd>{{ fee.student }} ({{ fee.student.s_id }})</dd><dt>শ্রেণী</dt><dd>{{ fee.student.class_subjects }}</dd><dt>খাত</dt><dd>{{ fee|bn }}</dd><dt>মোট</dt><dd>{{ fee.payable|money }}{% if fee.discount %} (ছাড় {{ fee.discount|money }}){% endif %}</dd><dt>আগে দেওয়া</dt><dd>{{ fee.paid|money }}</dd><dt>বাকি</dt><dd>{{ fee.due|money }}</dd></dl>{% endbox %}
+{% box "জমা" icon="bxs-bank" %}{% if fee.due > 0 %}<form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">জমা নিয়ে রসিদ দেখুন</button></div></form>{% else %}{% empty "এই ফি পুরো পরিশোধ হয়েছে।" "bx-check-circle" %}{% endif %}{% endbox %}</div>
+{% endblock %}

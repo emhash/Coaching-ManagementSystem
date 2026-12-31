@@ -1,0 +1,8 @@
+{% for group in groups %}
+{% if group.title %}<h2>{{ group.title }}</h2>{% endif %}
+<ul>
+    {% for row in group.items %}{% with count=badges|value_of:row.badge %}
+    <li{% if row.active %} class="active"{% endif %}><a href="{{ row.url }}" title="{{ row.label }}"{% if row.active %} aria-current="page"{% endif %}><i class="bx {{ row.icon }}"></i><span>{{ row.label }}</span>{% if count %}<b class="count">{{ count|bn }}</b>{% endif %}</a></li>
+    {% endwith %}{% endfor %}
+</ul>
+{% endfor %}

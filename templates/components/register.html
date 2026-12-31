@@ -1,0 +1,17 @@
+<form method="get" class="box filters">
+    <div class="field"><label for="batch">ব্যাচ</label><select class="field-input" id="batch" name="batch" required><option value="">বেছে নিন</option>{% for b in batches %}<option value="{{ b.pk }}"{% if b == batch %} selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="date">তারিখ</label><input class="field-input" id="date" type="date" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
+    <button class="btn" type="submit">খাতা খুলুন</button>
+</form>
+{% if form %}{% box batch icon="bxs-user-check" search=True %}
+{% if form.is_new %}<p class="muted">সবাইকে উপস্থিত ধরা আছে। যারা আসেনি শুধু তাদের বদলে সেভ করুন।</p><br>{% endif %}
+<form method="post">{% csrf_token %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>আইডি</th><th>হাজিরা</th></tr></thead>
+<tbody>
+{% for s, field, note in form.rows %}<tr>
+<td><span class="person"><img src="{{ s|picture }}" alt=""><span><strong>{{ s }}</strong><small>{{ s.class_subjects }}</small>{% if note %}<span class="badge warn">ছুটি চেয়েছে: {{ note }}</span>{% endif %}</span></span></td><td>{{ s.s_id }}</td><td><div class="choices" role="group" aria-label="{{ s }}">{{ field }}</div></td>
+</tr>{% empty %}<tr><td colspan="3">{% empty "এই ব্যাচে কোনো শিক্ষার্থী নেই।" "bx-group" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if form.students %}<br><button class="btn" type="submit">হাজিরা সেভ করুন</button>{% endif %}</form>
+{% endbox %}{% endif %}

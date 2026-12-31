@@ -4,27 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>রসিদ {{ payment }} | {{ site.name }}</title>
-    <link rel="stylesheet" href="{% static 'css/d.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="{% static 'css/panel.css' %}">
     <script src="{% static 'js/common.js' %}" defer></script>
 </head>
-<body>
-<div class="content" style="width:100%;left:0"><main style="max-width:620px;margin:auto">
-<div class="bottom-data">
-    <div class="orders">
-        <div class="paper-title"><h2>{{ site.name }}</h2><p>{{ site.address }}</p><h3>টাকা প্রাপ্তির রসিদ</h3></div>
-        <dl class="pairs">
-            <dt>রসিদ নং</dt><dd>{{ payment }}</dd>
-            <dt>তারিখ</dt><dd>{{ payment.paid_on|date:"j F Y"|bn }}</dd>
-            <dt>শিক্ষার্থী</dt><dd>{{ payment.fee.student }} ({{ payment.fee.student.s_id }})</dd>
-            <dt>খাত</dt><dd>{{ payment.fee|bn }}</dd>
-            <dt>টাকা</dt><dd>{{ payment.amount|money }}</dd>
-            <dt>মাধ্যম</dt><dd>{{ payment.get_method_display }}{% if payment.transaction_id %}, {{ payment.transaction_id }}{% endif %}</dd>
-            <dt>এই ফিতে বাকি</dt><dd>{{ balance|money }}</dd>
-        </dl>
-        <button type="button" class="edit-button no-print" data-print>প্রিন্ট</button>
-    </div>
-</div>
-</main></div>
+<body class="{{ user.role|default:'office' }}">
+<main class="paper">
+{% include "components/messages.html" %}
+{% box %}
+<div class="paper-title"><h2>{{ site.name }}</h2><p>{{ site.address }}</p><h3>টাকা প্রাপ্তির রসিদ</h3></div>
+<dl class="pairs">
+    <dt>রসিদ নং</dt><dd>{{ payment }}</dd>
+    <dt>তারিখ</dt><dd>{{ payment.paid_on|date:"j F Y"|bn }}</dd>
+    <dt>শিক্ষার্থী</dt><dd>{{ payment.fee.student }} ({{ payment.fee.student.s_id }})</dd>
+    <dt>খাত</dt><dd>{{ payment.fee|bn }}</dd>
+    <dt>টাকা</dt><dd>{{ payment.amount|money }}</dd>
+    <dt>মাধ্যম</dt><dd>{{ payment.get_method_display }}{% if payment.transaction_id %}, {{ payment.transaction_id }}{% endif %}</dd>
+    <dt>এই ফিতে বাকি</dt><dd>{{ balance|money }}</dd>
+</dl>
+{% endbox %}
+<div class="buttons no-print"><button type="button" class="btn" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>
+{% if user.is_staff %}<a class="btn plain" href="{% url 'office' 'fees' %}">বেতনের তালিকা</a><a class="btn plain" href="{% url 'office_student' payment.fee.student_id %}">শিক্ষার্থীর পাতা</a>
+{% else %}<a class="btn plain" href="{% url 'authentication' %}">প্যানেলে ফিরে যান</a>{% endif %}</div>
+</main>
 </body>
 </html>

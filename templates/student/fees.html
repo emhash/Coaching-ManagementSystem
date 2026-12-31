@@ -1,33 +1,14 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}বেতন ও ফি{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        <div class="figures"><div>মোট বাকি<b>{{ due|money }}</b></div></div>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="বেতন ও ফি" %}
-        <table>
-            <thead>
-                <tr><th>ফি</th><th>মোট</th><th>দেওয়া</th><th>বাকি</th><th>শেষ তারিখ</th><th>অবস্থা</th><th>রসিদ</th></tr>
-            </thead>
-            <tbody>
-                {% for f in fees %}
-                <tr>
-                    <td>{{ f|bn }}</td>
-                    <td>{{ f.payable|money }}</td>
-                    <td>{{ f.paid|money }}</td>
-                    <td>{{ f.due|money }}</td>
-                    <td>{{ f.last_date|date:"j M Y"|bn }}</td>
-                    <td><span class="status-tag fee {{ f.status.0 }}">{{ f.status.1 }}</span></td>
-                    <td>{% for p in f.payments.all %}<a href="{% url 'receipt' p.pk %}">{{ p }}</a> {% empty %}–{% endfor %}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="7" class="empty">এখনো কোনো বেতন ধরা হয়নি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+<div class="stats">{% if due %}{% stat "মোট বাকি" due|money "bxs-wallet" "bad" %}{% else %}{% stat "মোট বাকি" "বাকি নেই" "bxs-wallet" "good" %}{% endif %}</div>
+{% box "সব হিসাব" icon="bxs-receipt" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>ফি</th><th>মোট</th><th>দেওয়া</th><th>বাকি</th><th>শেষ তারিখ</th><th>অবস্থা</th><th>রসিদ</th></tr></thead>
+<tbody>
+{% for f in fees %}<tr>
+<td>{{ f|bn }}</td><td>{{ f.payable|money }}</td><td>{{ f.paid|money }}</td><td>{{ f.due|money }}</td><td>{{ f.last_date|date:"j M Y"|bn }}</td><td><span class="badge fee {{ f.status.0 }}">{{ f.status.1 }}</span></td><td>{% for p in f.payments.all %}<a href="{% url 'receipt' p.pk %}">{{ p }}</a> {% empty %}–{% endfor %}</td>
+</tr>{% empty %}<tr><td colspan="7">{% empty "এখনো কোনো বেতন ধরা হয়নি।" "bx-wallet" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}
+{% endblock %}

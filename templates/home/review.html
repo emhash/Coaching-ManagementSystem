@@ -1,25 +1,6 @@
-<!-- reviews section starts  -->
-
 <section class="reviews" id="reviews">
-
-    <div class="heading">
-        <span>শিক্ষার্থীদের মতামত</span>
-        <h3>তারা কি বলে আমাদের সম্পর্কে?</h3>
-    </div>
-
-    <div class="box-container">
-        {% for review in reviews %}
-        <div class="box">
-            <img src="{{ review.student|picture }}" alt="">
-            <h3>{{ review.student }}</h3>
-            <p>{{ review.report }}</p>
-            <div class="stars" aria-label="৫ এর মধ্যে {{ review.rate_us|bn }}">
-                {% for star in "12345" %}<i class="{% if forloop.counter <= review.rate_us %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-
+    <div class="heading"><h2>শিক্ষার্থীরা যা বলে</h2></div>
+    <div class="grid">{% for review in reviews %}<blockquote class="box"><img src="{{ review.student|picture }}" alt="" loading="lazy">
+        <p class="stars" aria-label="৫ এর মধ্যে {{ review.rate_us|bn }}">{% for star in "12345" %}<i class="{% if forloop.counter <= review.rate_us %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}</p>
+        <p>{{ review.report }}</p><h3>{{ review.student }}</h3></blockquote>{% endfor %}</div>
 </section>
-
-<!-- reviews section ends -->

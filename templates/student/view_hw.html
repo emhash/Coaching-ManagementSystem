@@ -1,22 +1,14 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}{{ detail_hw.title }}{% endblock %}
+{% block sub %}<p>{{ detail_hw.subject }}{% if detail_hw.teacher %}, {{ detail_hw.teacher }}{% endif %}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'student_dashb' 'hw' %}">সব বাড়ির কাজ</a>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title=detail_hw.title %}
-        <p>{{ detail_hw.subject }}{% if detail_hw.teacher %}, {{ detail_hw.teacher }}{% endif %}। জমা দেওয়ার শেষ দিন <b>{{ detail_hw.last_day_of_submit|date:"j F Y"|bn }}</b></p>
-        <br>
-        <div class="rich">{{ detail_hw.hw_detail|safe }}</div>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="তোমার উত্তর" %}
-        {% if submission.is_checked %}<p><span class="status-tag completed">দেখা হয়েছে</span> {{ submission.comment }}</p><br>{% endif %}
-        {% if submission.file %}<p><a href="{% url 'downloadfile' 'HomeWorkSubmission' submission.pk %}"><i class='bx bx-download' style="font-size:1rem"></i> তোমার জমা দেওয়া ফাইল</a></p><br>{% endif %}
-        {% if form %}
-        <form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button class="edit-button" type="submit">{% if submission %}উত্তর বদলাও{% else %}জমা দাও{% endif %}</button></form>
-        {% elif submission.answer %}<p style="white-space:pre-line">{{ submission.answer }}</p>
-        {% elif not submission %}<p>জমা দেওয়ার সময় শেষ।</p>{% endif %}
-    </div>
-</div>
-{% endblock content %}
+<div class="halves">
+{% box "যা করতে হবে" icon="bxs-book-open" %}<p class="muted">জমা দেওয়ার শেষ দিন <b>{{ detail_hw.last_day_of_submit|date:"j F Y"|bn }}</b></p><br><div class="rich">{{ detail_hw.hw_detail|safe }}</div>{% endbox %}
+{% box "তোমার উত্তর" icon="bxs-edit" %}
+{% if submission.is_checked %}<div class="alert"><i class="bx bxs-check-circle"></i><span><b>দেখা হয়েছে।</b> {{ submission.comment }}</span></div>{% endif %}
+{% if submission.file %}<p><a href="{% url 'downloadfile' 'HomeWorkSubmission' submission.pk %}"><i class="bx bx-download"></i> তোমার জমা দেওয়া ফাইল</a></p><br>{% endif %}
+{% if form %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button class="btn" type="submit">{% if submission %}উত্তর বদলাও{% else %}জমা দাও{% endif %}</button></form>
+{% elif submission.answer %}<p class="pre">{{ submission.answer }}</p>{% elif not submission %}{% empty "জমা দেওয়ার সময় শেষ।" "bx-time" %}{% endif %}
+{% endbox %}</div>
+{% endblock %}

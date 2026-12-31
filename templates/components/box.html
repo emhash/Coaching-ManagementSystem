@@ -1,0 +1,4 @@
+<section class="box{% if css %} {{ css }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
+    {% if title %}<div class="box-head"><i class="bx {{ icon }}"></i><h2>{{ title }}</h2>{% if link %}<a href="{{ link }}">{{ link_text }}</a>{% endif %}{% if search %}<button type="button" class="icon-button table-find no-print" aria-label="এই তালিকায় খুঁজুন"><i class="bx bx-search"></i></button>{% endif %}</div>{% endif %}
+    {{ content }}
+</section>

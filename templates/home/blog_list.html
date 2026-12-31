@@ -1,0 +1,6 @@
+{% extends 'init/base.html' %}
+{% block title %}ব্লগ{% endblock title %}
+{% block content %}
+<section class="blogs"><div class="heading"><h1>ট্যুর, ব্লগ ও খবর</h1></div>
+{% if blogs %}{% include "home/blog_cards.html" %}{% include "components/pager.html" %}{% else %}<p class="center">এখনো কোনো লেখা নেই।</p>{% endif %}</section>
+{% endblock content %}

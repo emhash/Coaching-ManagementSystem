@@ -1,10 +1,7 @@
-<!-- contact section starts  -->
-
 <section class="contact" id="contact">
 
     <div class="heading">
-        <span>যোগাযোগ করুন</span>
-        <h3>আমাদের সাথে যোগাযোগ করতে ফর্ম পূরণ করুন।</h3>
+        <h2>যোগাযোগ করুন</h2><p>নম্বর দিয়ে রাখুন, অফিস থেকে ফোন করে সময় ও ব্যাচ জানানো হবে।</p>
     </div>
 
     <div class="row">
@@ -14,7 +11,7 @@
             <div class="box">
                 <i class="fas fa-phone"></i>
                 <div class="info">
-                    <h3>মোবাইল :</h3>
+                    <h3>মোবাইল</h3>
                     <p><a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a></p>
                 </div>
             </div>
@@ -23,7 +20,7 @@
             <div class="box">
                 <i class="fas fa-envelope"></i>
                 <div class="info">
-                    <h3>ঈমেইল করুন :</h3>
+                    <h3>ঈমেইল করুন</h3>
                     <p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
                 </div>
             </div>
@@ -32,27 +29,38 @@
             <div class="box">
                 <i class="fas fa-map"></i>
                 <div class="info">
-                    <h3>ঠিকানা :</h3>
-                    <p>{{ site.address }}</p>
+                    <h3>ঠিকানা</h3>
+                    <p>{{ site.address }}{% if site.map_url %}<br><a href="{{ site.map_url }}" rel="noopener">ম্যাপে দেখুন</a>{% endif %}</p>
                 </div>
             </div>
             {% endif %}
-            {% include "home/share.html" %}
+            {% if site.office_hours %}
+            <div class="box">
+                <i class="fas fa-clock"></i>
+                <div class="info">
+                    <h3>অফিসের সময়</h3>
+                    <p>{{ site.office_hours }}</p>
+                </div>
+            </div>
+            {% endif %}
         </div>
 
         <form action="{% url 'home' %}#contact" method="post">
             {% csrf_token %}
             {% for m in messages %}<p class="flash {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
             {% for field in form %}{% for e in field.errors %}<p class="error-text">{{ e }}</p>{% endfor %}{% endfor %}
-            <div class="inputBox">{{ form.name }}{{ form.email }}</div>
-            <div class="inputBox">{{ form.phone }}{{ form.subject }}</div>
-            {{ form.message }}
+            <div class="field-grid">
+                <div class="field"><label for="id_name">আপনার নাম</label>{{ form.name }}</div>
+                <div class="field"><label for="id_phone">মোবাইল নম্বর</label>{{ form.phone }}</div>
+                <div class="field"><label for="id_email">ইমেইল <small>(না দিলেও হবে)</small></label>{{ form.email }}</div>
+                <div class="field"><label for="id_subject">যে বিষয়ে বলবেন</label>{{ form.subject }}</div>
+                <div class="field wide"><label for="id_message">আপনার কথা</label>{{ form.message }}</div>
+            </div>
             <div class="trap" aria-hidden="true"><label>এই ঘর খালি রাখুন {{ form.website }}</label></div>
-            <input type="submit" value="পাঠিয়ে দিন" class="btn">
+            <input type="submit" value="পাঠিয়ে দিন" class="btn red">
         </form>
 
     </div>
 
 </section>
 
-<!-- contact section ends -->

@@ -1,0 +1,15 @@
+{% extends 'panel/base.html' %}
+{% block title %}ভর্তির আগ্রহ{% endblock %}
+{% block content %}
+<div class="buttons" style="margin-bottom:16px"><a class="btn small{% if status %} plain{% endif %}" href="?">সব</a>{% for value, label in choices %}<a class="btn small{% if status != value %} plain{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}</div>
+{% box "ওয়েবসাইট থেকে যাঁরা লিখেছেন" icon="bxs-phone-call" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>কথা</th><th>এসেছে</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for e in page %}<tr>
+<td><strong>{{ e.name }}</strong><br><a href="tel:{{ e.phone }}">{{ e.phone }}</a></td><td>{% if e.subject %}<b>{{ e.subject }}</b><br>{% endif %}{{ e.message|default:"–" }}</td><td>{{ e.created_at|ago }}</td>
+<td><form method="post" class="buttons">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><select class="field-input" name="status" aria-label="অবস্থা" style="width:auto">{% for value, label in choices %}<option value="{{ value }}"{% if e.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><input class="field-input" type="date" name="free_class_from" value="{{ e.free_class_from|date:'Y-m-d' }}" aria-label="ফ্রি ক্লাস শুরু" title="ফ্রি ক্লাস শুরু" style="width:auto"><button class="btn small">সেভ</button></form>{% if e.free_class_ends %}<small class="muted">ফ্রি ক্লাস শেষ {{ e.free_class_ends|date:"j F"|bn }}</small>{% endif %}</td>
+<td>{% if e.status != "admitted" %}<a class="btn plain small" href="{% url 'office' 'admit' %}?enquiry={{ e.pk }}">ভর্তি করুন</a>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "এখানে কেউ নেই।" "bx-phone" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

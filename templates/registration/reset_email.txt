@@ -1,0 +1,6 @@
+{% autoescape off %}নতুন পাসওয়ার্ড দিতে এই লিংকে যান:
+
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+আপনি না চাইলে এই ইমেইলটি বাদ দিন, আপনার পাসওয়ার্ড আগের মতোই থাকবে।
+{% endautoescape %}

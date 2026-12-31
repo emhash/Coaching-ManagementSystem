@@ -1,0 +1,14 @@
+{% extends 'panel/base.html' %}
+{% block title %}পরীক্ষা{% endblock %}
+{% block content %}
+<details class="box"{% if form.errors or not exams %} open{% endif %}><summary><i class="bx bx-plus-circle"></i> নতুন পরীক্ষা</summary><form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">পরীক্ষা তৈরি করুন</button></div></form></details>
+{% box "সব পরীক্ষা" icon="bxs-spreadsheet" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>পরীক্ষা</th><th>পূর্ণমান</th><th>তারিখ</th><th>মার্ক দেওয়া হয়েছে</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for e in exams %}<tr>
+<td><strong>{{ e }}</strong></td><td>{{ e.out_of|bn }}</td><td>{{ e.exam_date|date:"j F Y"|bn|default:"–" }}</td><td>{{ e.students|bn }} জনের {{ e.marks|bn }}টি</td><td>{% if e.is_published %}<span class="badge good">প্রকাশিত</span>{% else %}<span class="badge pending">মার্ক দেওয়া চলছে</span>{% endif %}</td>
+<td><div class="buttons">{% if e.marks or e.is_published %}{% if e.marks %}<a class="btn plain small" href="{% url 'office' 'merit' %}?exam={{ e.pk }}">মেধাতালিকা</a>{% endif %}<form method="post" data-ask="{% if e.is_published %}শিক্ষার্থীরা এই ফল আর দেখবে না। লুকাবেন?{% else %}শিক্ষার্থী ও অভিভাবক ফল দেখবে, শিক্ষক আর মার্ক বদলাতে পারবেন না। প্রকাশ করবেন?{% endif %}">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><button class="btn small{% if e.is_published %} plain{% endif %}" name="action" value="publish">{% if e.is_published %}ফল লুকান{% else %}ফল প্রকাশ করুন{% endif %}</button></form>{% else %}<form method="post" data-ask="এই পরীক্ষাটি মুছবেন?">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><button class="btn danger small" name="action" value="delete">মুছুন</button></form>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "এখনো কোনো পরীক্ষা নেই।" "bx-spreadsheet" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

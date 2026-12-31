@@ -1,16 +1,5 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}পরীক্ষার রুটিন{% endblock %}
 {% block content %}
-<h1>তোমাদের পরীক্ষার রুটিনসমূহ</h1>
-<br>
-<div class="my_msg">
-    {% for w in schedule %}
-    <div class="the_box_uv">
-        <span class="material-icons-sharp"><i class='bx bxs-inbox'></i></span>
-        <span class="grow">{{ w }}</span>
-        <span class="sign"><a href="{% url 'downloadfile' "ExamSchedule" w.id %}">Download</a></span>
-    </div>
-    {% empty %}
-    <p class="empty">এখনো কোনো পরীক্ষার রুটিন নেই।</p>
-    {% endfor %}
-</div>
-{% endblock content %}
+{% box "পরীক্ষার রুটিনের ফাইল" icon="bxs-calendar-event" %}{% if schedule %}<ul class="rows">{% for w in schedule %}<li><i class="row-icon bx bxs-calendar-event"></i><span class="grow"><strong>{{ w }}</strong></span><a class="btn plain small" href="{% url 'downloadfile' "ExamSchedule" w.id %}"><i class="bx bx-download"></i> নামাও</a></li>{% endfor %}</ul>{% else %}{% empty "এখনো কোনো পরীক্ষার রুটিন দেওয়া হয়নি।" "bxs-calendar-event" %}{% endif %}{% endbox %}
+{% endblock %}

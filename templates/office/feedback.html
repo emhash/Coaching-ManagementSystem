@@ -1,0 +1,13 @@
+{% extends 'panel/base.html' %}
+{% block title %}মতামত{% endblock %}
+{% block sub %}<p>শিক্ষার্থী অনুমতি দিলে তবেই ওয়েবসাইটে দেখানো যায়।</p>{% endblock %}
+{% block content %}
+{% box "শিক্ষার্থীরা যা লিখেছে" icon="bxs-star" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিক্ষার্থী</th><th>তারা</th><th>মতামত</th><th>ওয়েবসাইট</th></tr></thead>
+<tbody>
+{% for f in page %}<tr>
+<td><strong>{{ f.student }}</strong><br><small class="muted">{{ f.student.class_subjects }}</small></td><td>{{ f.rate_us|default:0|bn }}/৫</td><td>{{ f.report|default:"–" }}</td><td>{% if f.may_publish %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ f.pk }}"><button class="btn small{% if f.show_on_website %} plain{% endif %}">{% if f.show_on_website %}সরান{% else %}ওয়েবসাইটে দেখান{% endif %}</button></form>{% else %}<span class="badge">অনুমতি দেয়নি</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কেউ মতামত দেয়নি।" "bx-star" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

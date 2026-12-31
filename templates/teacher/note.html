@@ -1,34 +1,14 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}শিট ও নোট{% endblock %}
 {% block content %}
-<h1>শিট ও নোট প্রদান করুন</h1>
-<br>
-<div class="bottom-data">
-    <div class="orders">
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">শিট আপলোড করুন</button></form>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="যেসব শিট এ পর্যন্ত দিয়েছেন" search=True %}
-        <table>
-            <thead>
-                <tr><th>শিরোনাম</th><th>শ্রেণী</th><th>বিষয়</th><th>ব্যাচ</th><th>ফাইল</th><th>মুছুন</th></tr>
-            </thead>
-            <tbody>
-                {% for s in subs %}
-                <tr>
-                    <td>{{ s.title }}</td>
-                    <td>{{ s.for_class }}</td>
-                    <td>{{ s.subject }}</td>
-                    <td>{{ s.batch }}</td>
-                    <td><a href="{% url 'downloadfile' 'NoteAndSheet' s.id %}">Download</a></td>
-                    <td><form action="{% url 'delete_note' s.id %}" method="POST">{% csrf_token %}<button type="submit" class="edit-button red">মুছুন</button></form></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="empty">এখনো কোনো শিট দেননি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+<details class="box"{% if form.errors or old or not subs %} open{% endif %}><summary><i class="bx bx-upload"></i> {% if old %}{{ old }}: পরিবর্তন করুন{% else %}নতুন শিট দিন{% endif %}</summary><form method="post" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">{% if old %}পরিবর্তন সেভ করুন{% else %}শিট আপলোড করুন{% endif %}</button>{% if old %}<a class="btn plain" href="{{ request.path }}">বাদ দিন</a>{% endif %}</div></form></details>
+{% box "যেসব শিট এ পর্যন্ত দিয়েছেন" icon="bxs-file-pdf" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিরোনাম</th><th>শ্রেণী</th><th>বিষয়</th><th>ব্যাচ</th><th></th></tr></thead>
+<tbody>
+{% for s in subs %}<tr>
+<td><strong>{{ s.title }}</strong></td><td>{{ s.for_class }}</td><td>{{ s.subject }}</td><td>{{ s.batch }}</td>
+<td><div class="buttons"><a class="btn plain small" href="{% url 'downloadfile' 'NoteAndSheet' s.id %}">ফাইল</a><a class="btn plain small" href="?edit={{ s.pk }}">বদলান</a><form action="{% url 'delete_note' s.id %}" method="post" data-ask="এই শিটটি মুছবেন?">{% csrf_token %}<button type="submit" class="btn danger small">মুছুন</button></form></div></td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "এখনো কোনো শিট দেননি।" "bxs-file-pdf" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'panel/base.html' %}
+{% block title %}মাসের হাজিরা{% endblock %}
+{% block sub %}<p>{{ month|date:"F Y"|bn }}</p>{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
+{% block content %}
+<form method="get" class="box filters no-print">
+    <div class="field"><label for="batch">ব্যাচ</label><select class="field-input" id="batch" name="batch">{% for b in batches %}<option value="{{ b.pk }}"{% if b == batch %} selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="month">মাস</label><input class="field-input" id="month" type="month" name="month" value="{{ month|date:'Y-m' }}"></div>
+    <button class="btn" type="submit">দেখুন</button>
+    {% if office and days %}<button class="btn plain" type="submit" name="csv" value="1"><i class="bx bx-download"></i> Excel (CSV)</button>{% endif %}
+</form>
+{% box batch|default:"ব্যাচ" icon="bxs-calendar-check" %}
+{% if days %}<div class="table-wrap"><table class="table month-sheet"><thead><tr><th>নাম</th>{% for d in days %}<th>{{ d|date:"j"|bn }}</th>{% endfor %}<th>উপস্থিত</th><th>অনুপস্থিত</th></tr></thead>
+<tbody>{% for student, line, present, absent in rows %}<tr><td>{{ student }}</td>{% for s in line %}<td class="{{ s }}">{% if s == "present" %}✓{% elif s == "late" %}দে{% elif s == "absent" %}অ{% else %}–{% endif %}</td>{% endfor %}<td><b>{{ present|bn }}</b></td><td><b>{{ absent|bn }}</b></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted" style="margin-top:12px">✓ উপস্থিত, দে = দেরি, অ = অনুপস্থিত</p>
+{% else %}{% empty "এই মাসে এই ব্যাচের হাজিরা নেওয়া হয়নি।" "bx-calendar" %}{% endif %}
+{% endbox %}
+{% endblock %}

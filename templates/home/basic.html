@@ -1,35 +1,14 @@
 {% load static %}
-
-<!-- home section starts  -->
-
 <section class="home" id="home">
-
-    <div class="image">
-        <img src="{% static 'image/well1.png' %}" alt="ক্লাসে বসে থাকা শিক্ষার্থীরা">
-    </div>
-
     <div class="content">
-        <span>{{ site.name }}</span>
-        <h3>{{ site.headline }}</h3>
+        <p class="place">{{ site.name }}</p>
+        <h1>{{ site.headline }}</h1>
         <p>{{ site.intro }}</p>
-        {% if site.free_class_days %}<p class="free">ভর্তির তারিখ থেকে প্রথম {{ site.free_class_days|bn }} দিন ফ্রি যাচাই ক্লাস</p><br>{% endif %}
-        <a href="{% url 'register_role' %}" class="btn">ভর্তি হোন</a>
-        <a href="#pricing" class="btn-2">কোর্সগুলো</a>
+        {% if site.free_class_days %}<p class="free"><i class="fas fa-gift"></i> ভর্তির তারিখ থেকে প্রথম {{ site.free_class_days|bn }} দিন ফ্রি যাচাই ক্লাস</p>{% endif %}
+        <div class="buttons"><a href="{% url 'register_role' %}" class="btn red">ভর্তি হোন</a><a href="#pricing" class="btn">কোর্সগুলো</a>{% if site.phone %}<a href="tel:{{ site.phone }}" class="btn plain"><i class="fas fa-phone"></i> {{ site.phone|bn }}</a>{% endif %}</div>
     </div>
+    <div class="image"><img src="{% static 'image/well1.png' %}" alt="ক্লাসে বসে থাকা শিক্ষার্থীরা"></div>
+    {% if site.show_numbers %}<div class="info-container">
+        {% for icon, count, label in info %}{% if count %}<div class="box"><i class="fas {{ icon }}"></i><div><strong>{{ count|bn }}</strong><p>{{ label }}</p></div></div>{% endif %}{% endfor %}
+    </div>{% endif %}
 </section>
-
-<!-- home section ends -->
-
-<!-- info section starts  -->
-
-{% if site.show_numbers %}<section class="info-container">
-    {% for icon, count, label in info %}{% if count %}
-    <div class="box">
-        <i class="fas {{ icon }}"></i>
-        <div class="info">
-            <h3>{{ count|bn }}</h3>
-            <p>{{ label }}</p>
-        </div>
-    </div>
-    {% endif %}{% endfor %}
-</section>{% endif %}

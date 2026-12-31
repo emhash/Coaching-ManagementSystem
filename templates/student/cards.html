@@ -1,10 +1,10 @@
-<div class="analyse">
-    {% page_url "mark" as link %}{% dash_card link "নির্দিষ্ট পরীক্ষার" "ফলাফল" "result.png" %}
-    {% page_url "xm_schedule" as link %}{% dash_card link "সকল সিডিউল" "পরীক্ষা" "book.png" %}
-    {% page_url "sheet" as link %}{% dash_card link "সকল শিট+" "নোট" "note.png" %}
-    {% page_url "quiz" as link %}{% dash_card link "এখন চলমান" "কুইজ" "quiz.png" %}
-    {% page_url "hw" as link %}{% dash_card link "বাড়ির জন্য" "কাজ" "hw.png" %}
-    {% page_url "routine" as link %}{% dash_card link "সব বিষয়" "রুটিন" "routine.png" %}
-    {% page_url "attendance" as link %}{% dash_card link "ক্লাসে উপস্থিতি" "হাজিরা" "class.png" %}
-    {% page_url "fees" as link %}{% dash_card link "মাসিক হিসাব" "বেতন" "salary.png" %}
+<div class="tiles">
+{% page_url "result" as link %}{% dash_card link "সকল পরীক্ষার" "ফলাফল" "result.png" %}
+{% page_url "xm_schedule" as link %}{% dash_card link "সকল সিডিউল" "পরীক্ষা" "book.png" %}
+{% page_url "sheet" as link %}{% dash_card link "সকল শিট+" "নোট" "note.png" %}
+{% page_url "quiz" as link %}{% dash_card link "এখন চলমান" "কুইজ" "quiz.png" open_quizzes|length %}
+{% page_url "hw" as link %}{% dash_card link "বাড়ির জন্য" "কাজ" "hw.png" reminders|length %}
+{% page_url "routine" as link %}{% dash_card link "সব বিষয়" "রুটিন" "routine.png" %}
+{% page_url "attendance" as link %}{% dash_card link "ক্লাসে উপস্থিতি" "হাজিরা" "class.png" %}
+{% page_url "fees" as link %}{% dash_card link "মাসিক হিসাব" "বেতন" "salary.png" %}
 </div>

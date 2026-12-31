@@ -20,3 +20,9 @@ def slots_clash(a, b):
     return bool(as_day_set(a.days) & as_day_set(b.days)) and times_overlap(
         a.start_time, a.end_time, b.start_time, b.end_time
     )
+
+
+def week_of(slots):
+    """[(day number, day name, [slots in time order])] from Saturday to Friday."""
+    slots = sorted(slots, key=lambda slot: (slot.start_time is None, slot.start_time))
+    return [(number, name, [s for s in slots if number in as_day_set(s.days)]) for number, name in WEEKDAYS]

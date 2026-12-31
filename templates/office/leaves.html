@@ -1,0 +1,20 @@
+{% extends 'panel/base.html' %}
+{% block title %}ছুটির আবেদন{% endblock %}
+{% block content %}
+{% box "শিক্ষক" icon="bxs-chalkboard" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিক্ষক</th><th>কারণ</th><th>কবে</th><th>কাগজ</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for l in leaves %}<tr>
+<td><strong>{{ l.teacher }}</strong></td><td>{{ l.reason_for_apply }}<br><small class="muted">{{ l.description|truncatechars:160 }}</small></td><td>{{ l.from_date|date:"j M"|bn|default:"–" }} – {{ l.to_date|date:"j M"|bn|default:"–" }}</td><td>{% if l.attachment %}<a href="{% url 'downloadfile' 'ApplyForLeave' l.pk %}">ফাইল</a>{% else %}–{% endif %}</td><td>{% if l.status == "pending" %}<form method="post" class="buttons">{% csrf_token %}<input type="hidden" name="id" value="{{ l.pk }}"><button class="btn small" name="action" value="approved">মঞ্জুর</button><button class="btn danger small" name="action" value="rejected">নামঞ্জুর</button></form>{% else %}<span class="badge {{ l.status }}">{{ l.get_status_display }}</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "কোনো আবেদন নেই।" "bx-calendar-minus" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% box "শিক্ষার্থী" icon="bxs-graduation" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিক্ষার্থী</th><th>শ্রেণী</th><th>কারণ</th><th>কবে</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for n in notes %}<tr>
+<td><strong>{{ n.student }}</strong></td><td>{{ n.student.class_subjects }}</td><td>{{ n.reason }}</td><td>{{ n.from_date|date:"j M"|bn }} – {{ n.to_date|date:"j M"|bn }}</td><td>{% if n.is_seen %}<span class="badge good">দেখা হয়েছে</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}"><button class="btn plain small" name="action" value="seen">দেখেছি</button></form>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "কোনো আবেদন নেই।" "bx-calendar-minus" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

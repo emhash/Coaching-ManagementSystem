@@ -1,0 +1,13 @@
+{% extends 'init/base.html' %}
+{% block title %}অপেক্ষমাণ{% endblock title %}
+{% block content %}
+<section class="signup">
+    {% include "registration/steps.html" %}
+    <div class="heading"><h1>আপনার আবেদন জমা হয়েছে</h1><p>অফিস তথ্যগুলো যাচাই করে অ্যাকাউন্ট চালু করবে।{% if user.role == "student" %} অভিভাবকের নম্বরে একটি ফোন আসবে।{% endif %}</p></div>
+    <div class="card">
+        {% if user.role == "student" %}<dl><dt>নাম</dt><dd>{{ student_profile.s_name }}</dd><dt>আইডি</dt><dd>{{ student_profile.s_id }}</dd><dt>শ্রেণী</dt><dd>{{ student_profile.class_subjects }}</dd><dt>বিষয়</dt><dd>{{ student_profile.your_subjects.all|join:", " }}</dd><dt>অভিভাবকের মোবাইল</dt><dd>{{ student_profile.guardian_phone }}</dd></dl>{% else %}<dl><dt>নাম</dt><dd>{{ student_profile.name }}</dd></dl>{% endif %}
+        <p>কোনো তথ্য ভুল থাকলে অফিসে জানান{% if site.phone %}: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% endif %}</p>
+        <a class="btn red" href="{% url 'authentication' %}">চালু হয়েছে কি না দেখুন</a>
+    </div>
+</section>
+{% endblock content %}

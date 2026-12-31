@@ -1,0 +1,9 @@
+<section class="sample" id="sample">
+    <div class="heading"><h2>নিজেকে একটু যাচাই করো</h2><p>সাপ্তাহিক MCQ পরীক্ষার মতো {{ questions|length|bn }}টি প্রশ্ন। কোনো অ্যাকাউন্ট লাগবে না।</p></div>
+    <form class="sample-quiz" autocomplete="off">
+        {% for q in questions %}<fieldset><legend>{{ forloop.counter|bn }}. {{ q.question }}</legend>
+            <div>{% for text, right in q.options %}<label><input type="radio" name="sample{{ q.pk }}"{% if right %} data-right{% endif %}> <span>{{ text }}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+        <button type="submit" class="btn">উত্তর মেলাও</button>
+        <p class="result" role="status"></p>
+    </form>
+</section>

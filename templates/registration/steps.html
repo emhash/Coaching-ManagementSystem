@@ -1,0 +1,1 @@
+<ol class="signup-steps">{% for name in "ধরন অ্যাকাউন্ট তথ্য অনুমোদন"|split %}<li class="{% if forloop.counter < step %}done{% elif forloop.counter == step %}now{% endif %}"{% if forloop.counter == step %} aria-current="step"{% endif %}><i>{% if forloop.counter < step %}✓{% else %}{{ forloop.counter|bn }}{% endif %}</i>{{ name }}</li>{% endfor %}</ol>

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attendance
+from .models import AbsenceNote, Attendance
 
 
 @admin.register(Attendance)
@@ -17,3 +17,11 @@ class AttendanceAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.marked_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(AbsenceNote)
+class AbsenceNoteAdmin(admin.ModelAdmin):
+    list_display = ("student", "from_date", "to_date", "reason", "is_seen")
+    list_filter = ("is_seen", "from_date")
+    autocomplete_fields = ("student",)
+    exclude = ("sent_by",)

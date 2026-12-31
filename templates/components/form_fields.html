@@ -1,12 +1,11 @@
-{% if form.non_field_errors %}<div class="message-box error" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{% if form.non_field_errors %}<div class="alert error" role="alert"><i class="bx bxs-error-circle"></i><span>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</span></div>{% endif %}
 {{ form.media }}
+<div class="fields{% if columns == 1 %} one{% endif %}">
 {% for field in form %}{% if field.is_hidden %}{{ field }}{% elif field.widget_type == "checkbox" %}
-<div class="field"><label class="check-line">{{ field }} {{ field.label }}</label>{{ field.errors }}</div>
+<div class="field check"><label>{{ field }} <span>{{ field.label }}</span></label>{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>
+{% elif field.widget_type == "checkboxselectmultiple" or field.widget_type == "radioselect" %}
+<fieldset class="field wide"><legend>{{ field.label }}{% if not field.field.required %} <em>(ঐচ্ছিক)</em>{% endif %}</legend><div class="choices">{{ field }}</div>{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</fieldset>
 {% else %}
-<div class="field">
-    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} (ঐচ্ছিক){% endif %}</label>
-    {{ field }}
-    {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
-    {{ field.errors }}
-</div>
+<div class="field{% if field.widget_type == 'textarea' or field.widget_type == 'ckeditor' %} wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <em>(ঐচ্ছিক)</em>{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>
 {% endif %}{% endfor %}
+</div>

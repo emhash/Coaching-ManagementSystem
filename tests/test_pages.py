@@ -21,9 +21,11 @@ class EveryPageOpens(SchoolCase):
         for page in TEACHER_PAGES:
             self.assertEqual(self.status(self.teacher, reverse("teacher_dashb", args=[page])), 200, page)
         self.assertEqual(self.status(self.guardian, reverse("guardian_dashb", args=["home"])), 200)
+        self.assertEqual(self.status(self.guardian, reverse("guardian_dashb", args=["notice"])), 200)
         for who in (self.student, self.teacher, self.guardian):
-            for name in ("edit_profile", "change_password", "authentication"):
+            for name in ("edit_profile", "change_password", "home"):
                 self.assertEqual(self.status(who, reverse(name)), 200, name)
+            self.assertEqual(self.status(who, reverse("authentication")), 302)  # straight to the panel
 
     def test_empty_student(self):
         """A new student without a batch must not break any page."""

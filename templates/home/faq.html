@@ -1,0 +1,4 @@
+<section class="faq" id="faq">
+    <div class="heading"><h2>সাধারণ কিছু প্রশ্ন</h2></div>
+    <div class="faq-list">{% for f in faqs %}<details{% if forloop.first %} open{% endif %}><summary>{{ f.question }}</summary>{{ f.answer|linebreaks }}</details>{% endfor %}</div>
+</section>

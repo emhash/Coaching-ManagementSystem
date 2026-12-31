@@ -1,20 +1,25 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>লগইন | {{ site.name }}</title>
-  <link rel="shortcut icon" href="{% static 'image/favicon.ico' %}" type="image/x-icon">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css">
-<link rel="stylesheet" href="{% static 'css/lin.css' %}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>লগইন | {{ site.name }}</title>
+    <link rel="shortcut icon" href="{% static 'image/favicon.ico' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/lin.css' %}">
 </head>
 <body>
-<!-- partial:index.partial.html -->
+<div class="login-page">
+<aside>
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'image/coaching.png' %}" alt=""><span>{{ site.name }}</span></a>
+    <h1>পড়াশোনার সব খবর এক জায়গায়</h1>
+    <ul>
+        <li><b>শিক্ষার্থী</b> রুটিন, শিট, বাড়ির কাজ, কুইজ ও ফলাফল</li>
+        <li><b>অভিভাবক</b> সন্তানের হাজিরা, ফল ও বেতনের হিসাব</li>
+        <li><b>শিক্ষক</b> হাজিরা, মার্ক, শিট ও কুইজ</li>
+    </ul>
+</aside>
 <form method="POST">
   {% csrf_token %}
-  
 	<div class="svgContainer">
 		<div>
 			<svg class="mySVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
@@ -122,30 +127,26 @@
 	</div>
 	
 	<div class="inputGroup inputGroup1">
-		<label for="loginEmail" id="loginEmailLabel">আপনার ইমেইল দিন বা মোবাইল নাম্বার দিন </label>
-		<input type="text" id="loginEmail" maxlength="254" name="username" value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" autocapitalize="none" required />
-		<p class="helper helper1">ইমেইল বা 01XXXXXXXXX</p>
+		<label for="loginEmail" id="loginEmailLabel">মোবাইল নম্বর বা ইমেইল</label>
+		<input type="text" id="loginEmail" maxlength="254" name="username" value="{{ form.username.value|default_if_none:'' }}" placeholder="01XXXXXXXXX" autocomplete="username" autocapitalize="none" required />
 	</div>
 	<div class="inputGroup inputGroup2">
-		<label for="loginPassword" id="loginPasswordLabel">আপনার পাসওয়ার্ড দিন </label>
+		<label for="loginPassword" id="loginPasswordLabel">পাসওয়ার্ড</label>
 		<input type="password" id="loginPassword" name="password" autocomplete="current-password" required />
 		<input type="hidden" name="next" value="{{ next }}" />
-		<label id="showPasswordToggle" for="showPasswordCheck">Show
+		<label id="showPasswordToggle" for="showPasswordCheck">দেখান
 			<input id="showPasswordCheck" type="checkbox"/>
 			<div class="indicator"></div>
 		</label>
 	</div>
-	{% if form.errors %}<p class="login-error" role="alert">ইমেইল/মোবাইল বা পাসওয়ার্ড মিলছে না। আবার দেখে লিখুন।</p>{% endif %}
-
-	<div class="inputGroup inputGroup3">
-		<button type="submit" id="login">Log in</button>
-	</div>
-	<p class="login-links"><a href="{% url 'register_role' %}">নতুন অ্যাকাউন্ট খুলুন</a> | <a href="{% url 'home' %}">হোম</a>{% if site.phone %}<br>পাসওয়ার্ড ভুলে গেলে অফিসে বলুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% endif %}</p>
+	{% if form.errors %}<p class="login-error" role="alert">মোবাইল/ইমেইল বা পাসওয়ার্ড মিলছে না। আবার দেখে লিখুন।</p>{% endif %}
+	<div class="login-row"><label><input type="checkbox" name="remember" checked> আমাকে মনে রাখুন</label>{% if can_reset %}<a href="{% url 'password_reset' %}">পাসওয়ার্ড ভুলে গেছেন?</a>{% endif %}</div>
+	<button type="submit" id="login">লগইন করুন</button>
+	<p class="login-links">অ্যাকাউন্ট নেই? <a href="{% url 'register_role' %}">নতুন অ্যাকাউন্ট খুলুন</a>{% if site.phone and not can_reset %}<br>পাসওয়ার্ড ভুলে গেলে অফিসে বলুন: <a href="tel:{{ site.phone }}">{{ site.phone|bn }}</a>{% endif %}</p>
 </form>
-<!-- partial -->
-  <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/TweenMax.min.js'></script>
-<script src='{% static 'js/NextgenmediaSVGPlugin.min_2.js' %}'></script>
-<script  src="{% static 'js/lin.js' %}"></script>
-
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/TweenMax.min.js"></script>
+<script src="{% static 'js/NextgenmediaSVGPlugin.min_2.js' %}"></script>
+<script src="{% static 'js/lin.js' %}"></script>
 </body>
 </html>

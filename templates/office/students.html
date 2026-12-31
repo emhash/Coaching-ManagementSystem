@@ -1,0 +1,19 @@
+{% extends 'panel/base.html' %}
+{% block title %}শিক্ষার্থী{% endblock %}
+{% block actions %}{% if perms.users.add_student %}<a class="btn" href="{% url 'office' 'admit' %}"><i class="bx bx-user-plus"></i> নতুন ভর্তি</a>{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="box filters no-print">
+<div class="field"><label for="q">নাম, আইডি বা মোবাইল</label><input class="field-input" type="search" id="q" name="q" value="{{ q }}"></div>
+<div class="field"><label for="level">শ্রেণী</label><select class="field-input" id="level" name="level"><option value="">সব</option>{% for l in levels %}<option value="{{ l.pk }}"{% if l == level %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label for="batch">ব্যাচ</label><select class="field-input" id="batch" name="batch"><option value="">সব</option>{% for b in batches %}<option value="{{ b.pk }}"{% if b == batch %} selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+<div class="field"><label for="state">অবস্থা</label><select class="field-input" id="state" name="state"><option value="">পড়ছে</option><option value="extra"{% if state == "extra" %} selected{% endif %}>এক্সট্রা ক্লাস দরকার</option><option value="left"{% if state == "left" %} selected{% endif %}>ছেড়ে গেছে</option></select></div>
+<button class="btn" type="submit">খুঁজুন</button><button class="btn plain" type="submit" name="csv" value="1"><i class="bx bx-download"></i> Excel (CSV)</button></form>
+{% box icon="bxs-graduation" %}<p class="muted">মোট {{ page.paginator.count|bn }} জন</p>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>আইডি</th><th>শ্রেণী</th><th>ব্যাচ</th><th>অভিভাবক</th></tr></thead>
+<tbody>
+{% for s in page %}<tr>
+<td><a class="person" href="{% url 'office_student' s.pk %}"><img src="{{ s|picture }}" alt=""><span><strong>{{ s }}</strong><small>{{ s.user.phone_number|default:"" }}</small></span></a></td><td>{{ s.s_id }}</td><td>{{ s.class_subjects }}</td><td>{{ s.batch|default:"–" }}</td><td><a href="tel:{{ s.guardian_phone }}">{{ s.guardian_phone }}</a></td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "কাউকে পাওয়া যায়নি।" "bx-search" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

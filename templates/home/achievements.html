@@ -1,0 +1,4 @@
+<section class="reviews" id="achievements">
+    <div class="heading"><h2>আমাদের কৃতী শিক্ষার্থী</h2></div>
+    <div class="grid">{% for a in achievements %}<div class="box">{% if a.image %}<img src="{{ a.image.url }}" alt="" loading="lazy">{% else %}<i class="icon fas fa-trophy"></i>{% endif %}<h3>{{ a.name }}</h3><p>{{ a.result }}</p></div>{% endfor %}</div>
+</section>

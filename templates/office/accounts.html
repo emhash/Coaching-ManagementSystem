@@ -1,0 +1,37 @@
+{% extends 'panel/base.html' %}
+{% block title %}আয়-ব্যয়{% endblock %}
+{% block sub %}<p>{{ month|date:"F Y"|bn }}</p>{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
+{% block content %}
+<form method="get" class="box filters no-print"><div class="field"><label for="month">মাস</label><input class="field-input" type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"></div><button class="btn">দেখুন</button></form>
+<div class="stats">{% stat "আদায়" money.income|money "bxs-bank" "good" %}{% stat "শিক্ষকদের সম্মানী" money.salary|money "bxs-chalkboard" %}{% stat "অন্যান্য খরচ" money.expense|money "bxs-cart" "warn" %}{% if money.balance < 0 %}{% stat "হাতে থাকছে" money.balance|money "bxs-wallet" "bad" %}{% else %}{% stat "হাতে থাকছে" money.balance|money "bxs-wallet" "good" %}{% endif %}</div>
+{% box "শেষ ছয় মাসের আদায়" icon="bxs-bar-chart-alt-2" %}<div class="bars">{% for day, row in history %}<div class="bar-row"><span>{{ day|date:"F Y"|bn }}</span><div class="bar"><i style="width:{{ row.income|percent:top }}%"></i></div><b>{{ row.income|money }}</b></div>{% endfor %}</div>{% endbox %}
+<div class="halves no-print">
+{% if perms.fees.add_expense %}<details class="box"{% if forms.expense.errors %} open{% endif %}><summary><i class="bx bx-cart-add"></i> খরচ লিখুন</summary><form method="post">{% csrf_token %}<input type="hidden" name="action" value="expense">{% form_fields forms.expense %}<button class="btn">খরচ সেভ করুন</button></form></details>{% endif %}
+{% if perms.fees.add_teacherpayment %}<details class="box"{% if forms.salary.errors %} open{% endif %}><summary><i class="bx bx-user-check"></i> শিক্ষকের সম্মানী দিন</summary><form method="post">{% csrf_token %}<input type="hidden" name="action" value="salary">{% form_fields forms.salary %}<button class="btn">সম্মানী সেভ করুন</button></form></details>{% endif %}
+</div>
+{% box "আদায়" icon="bxs-bank" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>রসিদ</th><th>শিক্ষার্থী</th><th>খাত</th><th>তারিখ</th><th>মাধ্যম</th><th class="num">টাকা</th></tr></thead>
+<tbody>
+{% for p in payments %}<tr>
+<td><a href="{% url 'receipt' p.pk %}">{{ p }}</a></td><td>{{ p.fee.student }}</td><td>{{ p.fee|bn }}</td><td>{{ p.paid_on|date:"j M"|bn }}</td><td>{{ p.get_method_display }}</td><td class="num"><b>{{ p.amount|money }}</b></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "এ মাসে কোনো আদায় নেই।" "bx-bank" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+<div class="halves">{% box "শিক্ষকদের সম্মানী" icon="bxs-chalkboard" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিক্ষক</th><th>যে মাসের</th><th>তারিখ</th><th class="num">টাকা</th></tr></thead>
+<tbody>
+{% for p in salaries %}<tr>
+<td>{{ p.teacher }}</td><td>{{ p.month|date:"F"|bn }}</td><td>{{ p.paid_on|date:"j M"|bn }}</td><td class="num"><b>{{ p.amount|money }}</b></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এ মাসে দেওয়া হয়নি।" "bx-chalkboard" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% box "খরচ" icon="bxs-cart" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>বিবরণ</th><th>তারিখ</th><th class="num">টাকা</th><th></th></tr></thead>
+<tbody>
+{% for e in expenses %}<tr>
+<td>{{ e }}</td><td>{{ e.spent_on|date:"j M"|bn }}</td><td class="num"><b>{{ e.amount|money }}</b></td><td>{% if perms.fees.delete_expense %}<div class="buttons"><form method="post" data-ask="এই খরচটি মুছবেন?">{% csrf_token %}<input type="hidden" name="action" value="delete_expense"><input type="hidden" name="id" value="{{ e.pk }}"><button class="btn danger small">মুছুন</button></form></div>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এ মাসে কোনো খরচ নেই।" "bx-cart" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}</div>
+{% endblock %}

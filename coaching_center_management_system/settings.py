@@ -123,8 +123,19 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 AUTH_USER_MODEL = 'users.CustomUser'
 AUTHENTICATION_BACKENDS = ['users.backends.EmailOrPhoneBackend']
 LOGIN_URL = 'userlogin'
-LOGIN_REDIRECT_URL = 'home'
+LOGIN_REDIRECT_URL = 'authentication'
 LOGOUT_REDIRECT_URL = 'home'
+
+# "Forgot password" by email. Without EMAIL_HOST the login page asks people to call the office instead.
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'noreply@localhost')
+
+# Dotted path of a class with send(phone, text), see core/sms.py. Empty hides every SMS button.
+SMS_BACKEND = config('SMS_BACKEND', default='')
 
 # Folders inside media/ that need permission. They are only sent by home.views.files.
 PROTECTED_MEDIA = ('notes', 'xm_schedule', 'tacher_reasons', 'homework')

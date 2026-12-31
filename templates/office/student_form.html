@@ -1,0 +1,6 @@
+{% extends 'panel/base.html' %}
+{% block title %}{% if student %}{{ student }}: তথ্য বদলান{% else %}নতুন ভর্তি{% endif %}{% endblock %}
+{% block sub %}{% if not student %}<p>অফিসে বসে ভর্তি করলে অ্যাকাউন্ট সাথে সাথে চালু হয়, আর লগইনের পাসওয়ার্ড একবার দেখানো হয়।{% if enquiry %} {{ enquiry.name }} এর তথ্য বসানো আছে।{% endif %}</p>{% endif %}{% endblock %}
+{% block content %}
+{% box %}<form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">{% if student %}পরিবর্তন সেভ করুন{% else %}ভর্তি করুন{% endif %}</button>{% if student %}<a class="btn plain" href="{% url 'office_student' student.pk %}">বাদ দিন</a>{% endif %}</div></form>{% endbox %}
+{% endblock %}

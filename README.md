@@ -38,11 +38,14 @@ Main website home page demo
 
 | Who | Can do |
 |---|---|
-| Visitor | Classes, categories, teachers, reviews, blog, contact form that reaches the admin panel |
-| Student | Results with GPA and position, routine, notes, homework submission, timed quiz, attendance, fees with receipts, ID card, messages, feedback |
-| Guardian | The same pages for each linked child |
-| Teacher | Attendance, marks for a whole class at once, notes, homework check, quiz with automatic marking, notices, leave, wallet |
-| Admin | Approval, seats, routine with clash check, exams, monthly fees in one click, payments, salaries, expenses, website texts |
+| Visitor | Classes, batches with free seats, how to join, notice board, sample MCQ, teachers, good results, gallery, reviews, FAQ, blog, contact form |
+| Student | Weekly routine, notes, homework, timed quiz, results with progress and position, attendance, fees with receipts, ID card, notices, messages, leave note, feedback |
+| Guardian | The same pages for each linked child, and office notices |
+| Teacher | Attendance and monthly sheet, marks for a whole class, notes, homework check, quiz with automatic marking, notices, one page per student, leave, wallet |
+| Office | Enquiries, approval, admission at the desk, students, routine with clash check, exams and merit list, fees, receipts, salaries, expenses, notice board, messages, leave, feedback, Excel (CSV) export, WhatsApp reminders |
+
+The office panel opens at `/office/` for every account with "staff status". Staff see only the pages their Django
+permissions allow. Rare settings (classes, subjects, shifts, website texts) are in the admin panel at `/admin/`.
 
 Builds with Django, Python, HTML, CSS and JS.
 
@@ -60,6 +63,9 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+**Just want to look around?** With an empty database, run `python manage.py demo_data` after `migrate` instead of the
+last three steps. It adds invented people and prints four demo logins. Works only with `DEBUG=True`.
+
 **You already have a database:** back it up and run `migrate`. Nothing is lost. The database is no longer in Git, so
 after switching to this branch bring the old one back once with `git show master:db.sqlite3 > db.sqlite3`.
 
@@ -69,17 +75,36 @@ Tests: `python manage.py test --buffer`
 
 ```
 home/        website and panels
-  views/     public, account, student, teacher, guardian, files (one small function per page)
-  forms.py   every form; services.py: results and quiz rules
+  views/     public, account, student, teacher, guardian, files; office/ has people, study, money, talk
+  navigation.py   the side menu of every panel
+  forms.py   every form; services.py: admission, results and quiz rules
+  templatetags/panel.py   the building blocks of the pages, see below
 users/       accounts and all coaching models
-attendance/  daily register            fees/     fees, payments, salaries, expenses
-website/     site texts, blog, contact; clients/<name>.json holds one client's content
+attendance/  daily register, monthly sheet, leave notes      fees/   fees, payments, salaries, expenses
+website/     site texts, notices, FAQ, gallery, blog, contact; clients/<name>.json holds one client's content
 core/        helpers with no coaching code inside
-templates/components/   card, table header, form, messages: used by every panel
-static/css/  style.css website, d.css student and guardian, tdash.css teacher, components.css shared
+templates/panel/base.html   the frame of all four panels       templates/components/   shared parts
+static/css/  panel.css: all panels, style.css: website, lin.css: login
 ```
 
-**Add a page:** write one function in `home/views/student.py` or `teacher.py`, add it to `PAGES`, add a template.
+**One design for every panel.** Pages are made from the same parts, so they stay alike:
+
+```django
+{% extends 'panel/base.html' %}
+{% block title %}বেতন{% endblock %}
+{% block content %}
+{% stat "মোট বাকি" due|money "bxs-wallet" "bad" %}
+{% box "সব হিসাব" icon="bxs-receipt" search=True %}
+  <table class="table">...</table>            {# becomes cards on a phone by itself #}
+  {% empty "এখনো কিছু নেই।" %}
+{% endbox %}
+{% endblock %}
+```
+
+Colours of a panel are the variables at the top of `panel.css` (`.teacher`, `.office`, `body.dark`).
+
+**Add a page:** write one function in `home/views/student.py`, `teacher.py` or `office/`, add it to `PAGES`, add a line
+in `navigation.py`, add a template.
 
 ## Use parts in another project
 
@@ -90,7 +115,8 @@ static/css/  style.css website, d.css student and guardian, tdash.css teacher, c
 | `users/backends.py` | Login with email or phone |
 | `home/decorators.py` | `@role_required("teacher")` |
 | `attendance/`, `fees/` | Whole apps; they only need a `Student` and `Teacher` model |
-| `static/js/panel.js`, `static/css/components.css` | Tables that turn into cards on phones, table search, quiz timer |
+| `core/exports.py`, `core/sms.py` | Excel-safe CSV with Bangla, pluggable SMS |
+| `templates/panel/`, `templates/components/`, `home/templatetags/panel.py`, `home/navigation.py`, `static/css/panel.css`, `static/js/panel.js` | The whole dashboard frame: menu, dark mode, boxes, tables, forms, quiz timer |
 
 **New client:** copy `website/clients/cscz.json`, change the texts, run `python manage.py setup_client <name>`.
 Everything can also be edited in the admin panel.
@@ -102,4 +128,7 @@ Everything can also be edited in the admin panel.
 - Do **not** map `/media/` in the web server (on PythonAnywhere: remove that static file mapping). Django serves it and
   keeps notes, homework and leave papers private.
 
-Not included: SMS, online payment, password reset by email (the admin sets a new password).
+**Switched off until you fill them in `.env`:** "forgot password" by email (`EMAIL_HOST` and the lines below it) and
+SMS (`SMS_BACKEND`, a small class for your gateway, see `core/sms.py`). WhatsApp reminders work without any setup.
+
+Not included: online payment. bKash and Nagad payments are written down with their transaction ID.

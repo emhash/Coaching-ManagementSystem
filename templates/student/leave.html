@@ -1,0 +1,16 @@
+{% extends 'panel/base.html' %}
+{% block title %}ছুটির আবেদন{% endblock %}
+{% block content %}
+{% box "ক্লাসে আসতে না পারলে আগে জানিয়ে রাখুন" icon="bx-edit" %}
+<form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">আবেদন পাঠান</button></div></form>
+{% endbox %}
+{% box "আগের আবেদন" icon="bx-history" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>কবে থেকে</th><th>কবে পর্যন্ত</th><th>কারণ</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for n in notes %}<tr>
+<td>{{ n.from_date|date:"j F Y"|bn }}</td><td>{{ n.to_date|date:"j F Y"|bn }}</td><td>{{ n.reason }}</td><td>{% if n.is_seen %}<span class="badge good">অফিস দেখেছে</span>{% else %}<span class="badge pending">পাঠানো হয়েছে</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো আবেদন নেই।" "bx-calendar-minus" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}
+{% endblock %}

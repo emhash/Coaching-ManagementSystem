@@ -1,20 +1,15 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}মতামত{% endblock %}
+{% block sub %}<p>অফিস ছাড়া আর কেউ দেখবে না, যদি না তুমি অনুমতি দাও।</p>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        <form method="post">
-            {% csrf_token %}
-            <h3>তোমার প্রতিষ্ঠান অথবা শিক্ষক সম্পর্কে মতামত বা অভিযোগ থাকলে লিখতে পারো।</h3>
-            {{ form.report }}{{ form.report.errors }}
-            <br><br>
-            <h3>আমাদের প্রতিষ্ঠান এর সবকিছু বিবেচনায় তোমার রেটিং দাও </h3>
-            <fieldset class="stars" aria-label="রেটিং">
-                {% for n in "54321" %}<input type="radio" name="rate_us" id="star{{ n }}" value="{{ n }}"{% if form.rate_us.value|stringformat:"s" == n %} checked{% endif %} required><label for="star{{ n }}" title="{{ n|bn }}">★</label>{% endfor %}
-            </fieldset>
-            {{ form.rate_us.errors }}
-            <label class="check-line">{{ form.may_publish }} আমার নামসহ এই মতামত ওয়েবসাইটে দেখানো যাবে</label>
-            <button type="submit" class="edit-button">মতামত পাঠাও</button>
-        </form>
-    </div>
-</div>
-{% endblock content %}
+{% box "প্রতিষ্ঠান বা শিক্ষক সম্পর্কে তোমার কথা" icon="bxs-star" %}
+<form method="post">
+    {% csrf_token %}
+    <div class="field"><label>সবকিছু মিলিয়ে কত তারা দেবে?</label>
+        <fieldset class="stars" aria-label="রেটিং">{% for n in "54321" %}<input type="radio" name="rate_us" id="star{{ n }}" value="{{ n }}"{% if form.rate_us.value|stringformat:"s" == n %} checked{% endif %} required><label for="star{{ n }}" title="{{ n|bn }}">★</label>{% endfor %}</fieldset>{{ form.rate_us.errors }}</div>
+    <div class="field"><label for="{{ form.report.id_for_label }}">মতামত বা অভিযোগ <em>(ঐচ্ছিক)</em></label>{{ form.report }}{{ form.report.errors }}</div>
+    <div class="field check"><label>{{ form.may_publish }} <span>আমার নামসহ এই মতামত ওয়েবসাইটে দেখানো যাবে</span></label></div>
+    <button type="submit" class="btn">মতামত পাঠাও</button>
+</form>
+{% endbox %}
+{% endblock %}

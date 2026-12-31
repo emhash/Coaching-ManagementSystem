@@ -1,25 +1,17 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}ফলাফল{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="সকল পরীক্ষার রেজাল্টসমূহ" search=True %}
-        <table>
-            <thead>
-                <tr><th>পরীক্ষা</th><th>বিষয়</th><th>মার্ক</th><th>গ্রেড</th></tr>
-            </thead>
-            <tbody>
-                {% for m in marks %}
-                <tr>
-                    <td>{{ m.exam_type }}</td>
-                    <td>{{ m.subject }}</td>
-                    <td>{{ m.mark|number }}/{{ m.exam_type.out_of|bn }}</td>
-                    <td>{{ m.the_grade }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="4" class="empty">এখনো কোনো ফল প্রকাশ হয়নি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% if progress %}{% box "পরীক্ষা অনুযায়ী অগ্রগতি" icon="bxs-bar-chart-alt-2" %}
+<div class="bars">{% page_url "mark" as mark_url %}{% for exam, score in progress %}<div class="bar-row"><a href="{{ mark_url }}?exam_id={{ exam.pk }}">{{ exam }}</a><div class="bar{% if score >= 80 %} good{% elif score < 33 %} bad{% endif %}"><i style="width:{{ score }}%"></i></div><b>{{ score|bn }}%</b></div>{% endfor %}</div>
+<p class="muted" style="margin-top:12px">পরীক্ষার নামে চাপলে মার্কশিট, জিপিএ ও স্থান দেখা যাবে।</p>
+{% endbox %}{% endif %}
+{% box "সব বিষয়ের মার্ক" icon="bxs-trophy" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>পরীক্ষা</th><th>বিষয়</th><th>মার্ক</th><th>গ্রেড</th></tr></thead>
+<tbody>
+{% for m in marks %}<tr>
+<td>{{ m.exam_type }}</td><td>{{ m.subject }}</td><td>{{ m.mark|number }}/{{ m.exam_type.out_of|bn }}</td><td><span class="badge {% if m.the_grade == 'F' %}bad{% elif m.the_grade == 'A+' %}good{% else %}info{% endif %}">{{ m.the_grade }}</span></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো ফল প্রকাশ হয়নি।" "bx-trophy" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}
+{% endblock %}

@@ -1,40 +1,6 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>পাতাটি পাওয়া যায়নি</title>
-  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css'>
-<link rel='stylesheet' href='https://fonts.googleapis.com/css?family=Arvo'><link rel="stylesheet" href="{% static "css/404.css" %}">
-
-</head>
-<body>
-
-<section class="page_404">
-	<div class="container">
-		<div class="row">	
-		<div class="col-sm-12 ">
-		<div class="col-sm-10 col-sm-offset-1  text-center">
-		<div class="four_zero_four_bg">
-			<h1 class="text-center ">404</h1>
-		</div>
-		
-		<div class="contant_box_404">
-		<h3 class="h2">
-            হয়তো এই পেজ কখনো তৈরিই হয়নি , <span style="color: red;">অথবা আপনার এই পেজ দেখার প্রবেশাধিকার নেই </span>
-		</h3>
-		
-		<p>আপনি কি হারিয়ে গেলেন ? ভুল লিঙ্কে এসেছেন। </p>
-		
-		<a href="/" class="link_404">হোমে যান</a>
-	</div>
-		</div>
-		</div>
-		</div>
-	</div>
-</section>
-
-  
-</body>
-</html>
+{% extends 'init/base.html' %}
+{% block title %}পাওয়া যায়নি{% endblock title %}
+{% block content %}
+<section class="signup"><div class="heading"><p class="big">{% if forbidden %}৪০৩{% else %}৪০৪{% endif %}</p><h1>{% if forbidden %}এই পাতা দেখার অনুমতি আপনার নেই{% else %}পাতাটি পাওয়া যায়নি{% endif %}</h1><p>{% if forbidden %}অন্য অ্যাকাউন্টে লগইন করা থাকতে পারে।{% else %}ঠিকানাটি ভুল, অথবা পাতাটি সরানো হয়েছে।{% endif %}</p></div>
+<p class="center"><a class="btn red" href="{% url 'authentication' %}">আমার পাতায় যান</a> <a class="btn" href="{% url 'home' %}">হোম</a></p></section>
+{% endblock content %}

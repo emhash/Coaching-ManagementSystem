@@ -1,0 +1,6 @@
+{% extends 'panel/base.html' %}
+{% block title %}নোটিশ{% endblock %}
+{% block content %}
+{% box "অফিসের নোটিশ" icon="bxs-megaphone" %}{% if announcements %}{% include "components/announcements.html" %}{% else %}{% empty "এখনো কোনো নোটিশ নেই।" "bxs-megaphone" %}{% endif %}{% endbox %}
+{% for person, notice in own %}{% box person icon="bxs-user" %}{% include "student/notice_rows.html" with empty_text="শিক্ষকেরা এখনো কোনো নোটিশ দেননি।" %}{% endbox %}{% endfor %}
+{% endblock %}

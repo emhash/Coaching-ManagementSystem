@@ -1,18 +1,11 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}আইডি কার্ড{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
 {% block content %}
 <div class="id-card">
     <div class="top"><h2>{{ site.name }}</h2>শিক্ষার্থী পরিচয়পত্র</div>
-    <div class="middle">
-        <img src="{{ student|picture }}" alt="">
-        <h2>{{ student }}</h2>
-        <dl class="pairs">
-            <dt>আইডি</dt><dd>{{ student.s_id }}</dd>
-            <dt>ক্লাস</dt><dd>{{ student.class_subjects }}</dd>
-            <dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd>
-            <dt>অভিভাবক</dt><dd>{{ student.guardian_phone }}</dd>
-        </dl>
-    </div>
+    <div class="middle"><img src="{{ student|picture }}" alt=""><h2>{{ student }}</h2>
+        <dl class="pairs"><dt>আইডি</dt><dd>{{ student.s_id }}</dd><dt>ক্লাস</dt><dd>{{ student.class_subjects }}</dd><dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd><dt>অভিভাবক</dt><dd>{{ student.guardian_phone }}</dd></dl></div>
     <div class="bottom">{{ site.address }}{% if site.phone %}<br>{{ site.phone }}{% endif %}</div>
 </div>
-<p style="text-align:center" class="no-print"><button type="button" class="edit-button" data-print>প্রিন্ট বা PDF</button></p>
-{% endblock content %}
+{% endblock %}

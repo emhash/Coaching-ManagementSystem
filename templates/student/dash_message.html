@@ -1,6 +1,5 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}বার্তা{% endblock %}
 {% block content %}
-<h1>তোমার জন্য সকল বার্তা</h1>
-<br>
-{% include "components/message_list.html" %}
-{% endblock content %}
+{% box "তোমার জন্য সকল বার্তা" icon="bxs-envelope" search=True %}{% include "components/message_list.html" %}{% endbox %}
+{% endblock %}

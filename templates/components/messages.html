@@ -1,3 +1,1 @@
-{% for m in messages %}
-<div class="message-box {{ m.tags }}" role="status">{{ m }}<button type="button" class="close-button" aria-label="বন্ধ করুন"><i class='bx bx-x'></i></button></div>
-{% endfor %}
+{% for m in messages %}<div class="alert {{ m.tags }}" role="status"><i class="bx {% if 'error' in m.tags %}bxs-error-circle{% elif 'warning' in m.tags %}bxs-info-circle{% else %}bxs-check-circle{% endif %}"></i><span>{{ m }}</span><button type="button" class="close-button" aria-label="বন্ধ করুন"><i class="bx bx-x"></i></button></div>{% endfor %}

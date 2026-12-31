@@ -1,59 +1,29 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}ড্যাশবোর্ড{% endblock %}
+{% block sub %}<p>{{ student }}, আইডি {{ student.s_id }}, {{ student.class_subjects }}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'student_dashb' 'card' %}"><i class="bx bx-id-card"></i> আইডি কার্ড</a>{% endblock %}
 {% block content %}
-<div class="header">
-    <div class="left">
-        <h1>ড্যাশবোর্ড</h1>
-        <p>{{ student }}, আইডি {{ student.s_id }}</p>
-    </div>
-    <a href="{% url 'student_dashb' 'card' %}" class="report">
-        <i class='bx bx-id-card'></i>
-        <span>তোমার আইডি কার্ড</span>
-    </a>
+<div class="stats">
+{% url 'student_dashb' 'attendance' as link %}{% if attendance.percent is None %}{% stat "এ মাসে উপস্থিতি" "–" "bxs-user-check" "" link %}{% else %}{% stat "এ মাসে উপস্থিতি" attendance.percent|bn|add:"%" "bxs-user-check" "good" link %}{% endif %}
+{% url 'student_dashb' 'result' as link %}{% for exam, score in progress %}{% stat "শেষ পরীক্ষায়" score|bn|add:"%" "bxs-trophy" "" link exam.exam_name %}{% empty %}{% stat "শেষ পরীক্ষায়" "–" "bxs-trophy" "" link %}{% endfor %}
+{% url 'student_dashb' 'routine' as link %}{% stat "আজকের ক্লাস" classes|length|bn|add:"টি" "bxs-chalkboard" "" link %}
+{% url 'student_dashb' 'fees' as link %}{% if due %}{% stat "বেতন বাকি" due|money "bxs-wallet" "bad" link %}{% else %}{% stat "বেতন" "বাকি নেই" "bxs-wallet" "good" link %}{% endif %}
 </div>
-
 {% include "student/cards.html" %}
-
-<div class="bottom-data">
-
-    <div class="orders">
-        {% include "components/box_header.html" with title="তোমার সকল নোটিশ" %}
-        <table>
-            <thead><tr><th>নোটিশ</th><th>শিক্ষক</th></tr></thead>
-            <tbody>
-                {% for n in notice %}
-                <tr><td>{{ n.notice }}</td><td>{{ n.teacher }}</td></tr>
-                {% empty %}
-                <tr><td colspan="2" class="empty">এখনো কেউ কোনো নোটিশ দেয়নি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Reminders -->
-    <div class="reminders">
-        <div class="header">
-            <i class='bx bx-note'></i>
-            <h3>যা মনে রাখবে</h3>
-        </div>
-        <ul class="task-list">
-            {% for q in open_quizzes %}
-            <li class="not-completed"><div class="task-title"><i class='bx bx-timer'></i><p><a href="{% url 'take_quiz' q.pk %}">কুইজ চলছে: {{ q }}</a></p></div></li>
-            {% endfor %}
-            {% for hw in reminders %}
-            <li class="not-completed"><div class="task-title"><i class='bx bx-edit'></i><p><a href="{% url 'view_hw' hw.pk %}">{{ hw }}</a> (জমা {{ hw.last_day_of_submit|date:"j F"|bn }})</p></div></li>
-            {% endfor %}
-            {% if due %}
-            <li class="not-completed"><div class="task-title"><i class='bx bx-wallet'></i><p><a href="{% url 'student_dashb' 'fees' %}">বেতন বাকি {{ due|money }}</a></p></div></li>
-            {% endif %}
-            {% if attendance.percent is not None %}
-            <li class="completed"><div class="task-title"><i class='bx bx-user-check'></i><p>এ মাসে উপস্থিতি {{ attendance.percent|bn }}%</p></div></li>
-            {% endif %}
-            {% for c in classes %}
-            <li class="completed">
-                <div class="task-title"><i class='bx bx-time-five'></i><p><b>{{ c.start_class|clock }}</b> {{ c.subject }}{% if c.teacher %} ({{ c.teacher }}){% endif %}</p></div>
-            </li>
-            {% empty %}<li><p>আজ কোনো ক্লাস নেই।</p></li>{% endfor %}
-        </ul>
-    </div>
+<div class="split">
+<div>
+{% page_url "notice" as link %}
+{% box "নোটিশ" icon="bxs-megaphone" link=link link_text="সব দেখো" %}{% include "components/announcements.html" %}{% if notice or not announcements %}{% include "student/notice_rows.html" with empty_text="এখনো কোনো নোটিশ নেই।" %}{% endif %}{% endbox %}
 </div>
-{% endblock content %}
+<div>
+{% if open_quizzes or reminders %}{% box "যা মনে রাখবে" icon="bxs-bell-ring" %}
+<ul class="rows">
+{% for q in open_quizzes %}<li><a class="row-link" href="{% url 'take_quiz' q.pk %}"><i class="row-icon bad bx bxs-timer"></i><span class="grow"><strong>কুইজ চলছে: {{ q }}</strong><small>{{ q.subject }}, {{ q.duration|bn }} মিনিট</small></span></a></li>{% endfor %}
+{% for hw in reminders %}<li><a class="row-link" href="{% url 'view_hw' hw.pk %}"><i class="row-icon warn bx bxs-edit"></i><span class="grow"><strong>{{ hw }}</strong><small>জমা দেওয়ার শেষ দিন {{ hw.last_day_of_submit|date:"j F"|bn }}</small></span></a></li>{% endfor %}
+</ul>{% endbox %}{% endif %}
+{% box "আজকের ক্লাস" icon="bxs-time" %}
+{% if classes %}<ul class="rows">{% for c in classes %}<li><i class="row-icon bx bxs-chalkboard"></i><span class="grow"><strong>{{ c.subject }}</strong><small>{{ c.start_class|clock }}{% if c.teacher %}, {{ c.teacher }}{% endif %}</small></span></li>{% endfor %}</ul>{% else %}{% empty "আজ কোনো ক্লাস নেই।" "bx-coffee" %}{% endif %}
+{% endbox %}
+</div>
+</div>
+{% endblock %}

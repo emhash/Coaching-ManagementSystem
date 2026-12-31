@@ -1,0 +1,32 @@
+{% extends 'panel/base.html' %}
+{% block title %}{{ student }}{% endblock %}
+{% block actions %}{% if perms.users.change_student %}<a class="btn" href="{% url 'edit_student' student.pk %}"><i class="bx bx-edit"></i> তথ্য বদলান</a>{% endif %}{% if perms.users.add_messageforstudent %}<a class="btn plain" href="{% url 'office' 'messages' %}?student={{ student.pk }}"><i class="bx bx-envelope"></i> বার্তা</a>{% endif %}<a class="btn plain" href="{% url 'office' 'students' %}">সব শিক্ষার্থী</a>{% endblock %}
+{% block content %}
+{% include "office/password.html" with shown=password %}
+<div class="stats">
+{% if attendance.percent is None %}{% stat "মোট উপস্থিতি" "–" "bxs-user-check" %}{% else %}{% stat "মোট উপস্থিতি" attendance.percent|bn|add:"%" "bxs-user-check" "good" %}{% endif %}
+{% stat "অনুপস্থিত" attendance.absent|bn|add:" দিন" "bxs-user-x" "warn" %}
+{% if fees is not None %}{% if due %}{% stat "বাকি" due|money "bxs-wallet" "bad" %}{% else %}{% stat "বেতন" "বাকি নেই" "bxs-wallet" "good" %}{% endif %}{% endif %}
+</div>
+<div class="halves">
+{% box "পরিচয়" icon="bxs-user" %}<dl class="pairs">
+<dt>আইডি</dt><dd>{{ student.s_id }}</dd><dt>শ্রেণী</dt><dd>{{ student.class_subjects|default:"–" }}</dd><dt>ব্যাচ</dt><dd>{{ student.batch|default:"–" }}</dd><dt>বিষয়</dt><dd>{{ student.your_subjects.all|join:", "|default:"–" }}</dd>
+<dt>লগইন</dt><dd>{{ student.user.phone_number|default:"–" }}{% if email %}<br>{{ email }}{% endif %}</dd>
+<dt>অভিভাবক</dt><dd><a href="tel:{{ student.guardian_phone }}">{{ student.guardian_phone }}</a> {% if student.guardian_phone_is_verified %}<span class="badge good">যাচাই করা</span>{% endif %}</dd>
+{% if guardians %}<dt>অভিভাবকের অ্যাকাউন্ট</dt><dd>{{ guardians|join:", " }}</dd>{% endif %}
+{% if student.discount_percent %}<dt>ছাড়</dt><dd>{{ student.discount_percent|bn }}%</dd>{% endif %}<dt>ভর্তি</dt><dd>{{ student.created_at|date:"j F Y"|bn }}</dd><dt>অবস্থা</dt><dd>{% if not student.s_approval %}<span class="badge pending">অনুমোদন বাকি</span>{% elif student.is_active %}<span class="badge good">পড়ছে</span>{% else %}<span class="badge bad">ছেড়ে গেছে</span>{% endif %}</dd></dl>{% endbox %}
+{% box "পরীক্ষায় অগ্রগতি" icon="bxs-bar-chart-alt-2" %}{% if progress %}<div class="bars">{% for exam, score in progress %}<div class="bar-row"><span>{{ exam }}</span><div class="bar{% if score >= 80 %} good{% elif score < 33 %} bad{% endif %}"><i style="width:{{ score }}%"></i></div><b>{{ score|bn }}%</b></div>{% endfor %}</div>{% else %}{% empty "এখনো কোনো ফল প্রকাশ হয়নি।" "bx-trophy" %}{% endif %}{% endbox %}
+</div>
+{% if fees is not None %}{% box "বেতন ও ফি" icon="bxs-wallet" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>ফি</th><th>মোট</th><th>দেওয়া</th><th>বাকি</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for f in fees %}<tr>
+<td>{{ f|bn }}</td><td>{{ f.payable|money }}</td><td>{{ f.paid|money }}</td><td>{{ f.due|money }}</td><td><span class="badge fee {{ f.status.0 }}">{{ f.status.1 }}</span></td><td><div class="buttons">{% if f.due > 0 and perms.fees.add_payment %}<a class="btn small" href="{% url 'collect' f.pk %}">টাকা নিন</a>{% endif %}{% for p in f.payments.all %}<a class="btn plain small" href="{% url 'receipt' p.pk %}">{{ p }}</a>{% endfor %}</div></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "এখনো কোনো বেতন ধরা হয়নি।" "bx-wallet" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}{% endif %}
+{% box "আরও কাজ" icon="bxs-cog" %}<div class="buttons">
+{% if perms.users.change_customuser %}<form method="post" action="{% url 'office_password' 'student' student.pk %}" data-ask="পুরনো পাসওয়ার্ড আর কাজ করবে না। নতুন পাসওয়ার্ড দেবেন?">{% csrf_token %}<button class="btn plain"><i class="bx bx-key"></i> নতুন পাসওয়ার্ড দিন</button></form>{% endif %}
+{% if perms.users.change_student and student.s_approval %}<form method="post" data-ask="{% if student.is_active %}এর পর শিক্ষার্থী তালিকা, হাজিরা ও বেতনে আসবে না। তথ্য মুছবে না। ঠিক আছে?{% else %}আবার চালু করবেন?{% endif %}">{% csrf_token %}<button class="btn {% if student.is_active %}danger{% else %}plain{% endif %}">{% if student.is_active %}কোচিং ছেড়েছে{% else %}আবার চালু করুন{% endif %}</button></form>{% endif %}
+</div>{% endbox %}
+{% endblock %}

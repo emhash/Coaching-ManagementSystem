@@ -1,27 +1,16 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}ক্লাস রুটিন{% endblock %}
+{% block sub %}<p>{{ student.class_subjects }}, {{ student.batch|default:"ব্যাচ ঠিক হয়নি" }}</p>{% endblock %}
+{% block actions %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="তোমার ক্লাস রুটিন" search=True %}
-        <table>
-            <thead>
-                <tr><th>বিষয়</th><th>বার</th><th>ক্লাস শুরু</th><th>ক্লাস শেষ</th><th>শিক্ষক</th><th>ব্যাচ</th></tr>
-            </thead>
-            <tbody>
-                {% for d in routine %}
-                <tr>
-                    <td>{{ d.subject }}</td>
-                    <td>{{ d.day_names }}</td>
-                    <td>{{ d.start_class|clock }}</td>
-                    <td>{{ d.end_class|clock }}</td>
-                    <td>{{ d.teacher|default:"–" }}</td>
-                    <td>{{ d.batch }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="empty">রুটিন এখনো দেওয়া হয়নি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+{% if routine %}{% box "সপ্তাহের ক্লাস" icon="bxs-calendar" %}{% include "components/week.html" with show_teacher=True %}{% endbox %}
+{% box "বিষয় ও শিক্ষক" icon="bxs-book-open" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>বিষয়</th><th>শিক্ষক</th><th>বার</th><th>সময়</th></tr></thead>
+<tbody>
+{% for d in routine %}<tr>
+<td><strong>{{ d.subject }}</strong></td><td><span class="person">{% if d.teacher %}<img src="{{ d.teacher|picture }}" alt="">{% endif %}<span>{{ d.teacher|default:"ঠিক হয়নি" }}</span></span></td><td>{{ d.day_names }}</td><td>{{ d.start_class|clock }} – {{ d.end_class|clock }}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "রুটিন নেই।" "bx-inbox" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% else %}{% box %}{% empty "তোমার ব্যাচের রুটিন এখনো দেওয়া হয়নি।" "bx-calendar" %}{% endbox %}{% endif %}
+{% endblock %}

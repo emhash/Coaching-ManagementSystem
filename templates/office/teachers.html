@@ -1,0 +1,12 @@
+{% extends 'panel/base.html' %}
+{% block title %}শিক্ষক{% endblock %}
+{% block content %}
+{% include "office/password.html" %}{% box "যাঁরা পড়ান" icon="bxs-chalkboard" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>যা পড়ান</th><th>মোবাইল</th><th>মাসিক সম্মানী</th><th>এ পর্যন্ত দেওয়া</th><th></th></tr></thead>
+<tbody>
+{% for t, teaches in rows %}<tr>
+<td><span class="person"><img src="{{ t|picture }}" alt=""><span><strong>{{ t }}</strong><small>{{ t.qualification }}</small></span></span></td><td>{% for x in teaches %}{{ x }}<br>{% empty %}–{% endfor %}</td><td><a href="tel:{{ t.user.phone_number }}">{{ t.user.phone_number|default:"–" }}</a></td><td>{% if perms.fees.view_teacherpayment %}{{ t.monthly_salary|money }}{% else %}–{% endif %}</td><td>{% if perms.fees.view_teacherpayment %}{{ t.paid|money }}{% else %}–{% endif %}</td><td><div class="buttons">{% if perms.users.change_customuser and not t.user.is_staff %}<form method="post" action="{% url 'office_password' 'teacher' t.pk %}" data-ask="পুরনো পাসওয়ার্ড আর কাজ করবে না। নতুন পাসওয়ার্ড দেবেন?">{% csrf_token %}<button class="btn plain small">নতুন পাসওয়ার্ড</button></form>{% endif %}{% if perms.users.change_teacher %}<a class="btn plain small" href="{% url 'admin:users_teacher_change' t.pk %}">বদলান</a>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "এখনো কোনো শিক্ষক নেই।" "bx-chalkboard" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

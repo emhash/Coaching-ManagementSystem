@@ -1,10 +1,11 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}মার্কস প্রদান{% endblock %}
+{% block sub %}<p>বিষয় ও পরীক্ষা বেছে নিয়ে পুরো ক্লাসের মার্ক একসাথে দিন।</p>{% endblock %}
 {% block content %}
-<h1>মার্কস প্রদান: শিফট বেছে নিন</h1>
-<br>
-<div class="analyse">
-    {% for s in data %}{% url 'add_mark1' s.pk as link %}{% dash_card link "যে শিফটে পড়ান" s.shift_name "shift.png" %}
-    {% endfor %}
-</div>
-{% if not data %}<p class="empty">আপনাকে এখনো কোনো ক্লাস দেওয়া হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</p>{% endif %}
-{% endblock content %}
+{% if not exams %}<div class="alert info"><i class="bx bxs-info-circle"></i><span>এখন মার্ক দেওয়ার মতো কোনো পরীক্ষা নেই। অফিস পরীক্ষা তৈরি করলে এখানে আসবে। ফল প্রকাশ হয়ে গেলে মার্ক আর বদলানো যায় না।</span></div>{% endif %}
+<div class="halves">{% for row in rows %}{% box icon="bxs-book" %}
+<div class="box-head"><i class="bx bxs-book"></i><h2>{{ row.subject }}<small class="muted" style="display:block;font-size:14.5px;font-weight:400">{{ row.level }}, {{ row.shift }}, {{ row.total|bn }} জন</small></h2></div>
+<ul class="rows">{% for exam, done in row.exams %}<li><span class="grow"><strong>{{ exam }}</strong><small>পূর্ণমান {{ exam.out_of|bn }}{% if exam.exam_date %}, {{ exam.exam_date|date:"j F"|bn }}{% endif %}</small></span>
+<span class="badge {% if row.total and done >= row.total %}good{% elif done %}warn{% endif %}">{{ done|bn }}/{{ row.total|bn }} জনের দেওয়া</span><a class="btn small" href="{% url 'add_mark4' row.shift.pk row.level.pk row.subject.pk exam.pk %}">{% if done %}দেখুন বা বদলান{% else %}মার্ক দিন{% endif %}</a></li>{% endfor %}</ul>
+{% endbox %}{% empty %}{% box %}{% empty "আপনাকে এখনো কোনো ক্লাস দেওয়া হয়নি। অফিসে যোগাযোগ করুন।" "bx-book" %}{% endbox %}{% endfor %}</div>
+{% endblock %}

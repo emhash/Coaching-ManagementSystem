@@ -59,6 +59,24 @@ background_of_teacher = [
 ]
 
 
+class ApprovalQuerySet(models.QuerySet):
+    """For Student, Teacher and Guardian. ``approval`` is the name of the approval field of the model."""
+
+    approval = ""
+
+    def waiting(self):
+        """Finished the registration form and waits for the office. A refused account is switched off."""
+        return self.filter(basic_step_of_reg=True, user__is_active=True, **{self.approval: False})
+
+
+class TeacherQuerySet(ApprovalQuerySet):
+    approval = "t_approval"
+
+
+class GuardianQuerySet(ApprovalQuerySet):
+    approval = "g_approval"
+
+
 class Teacher(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
     basic_step_of_reg = models.BooleanField(default=False)
@@ -79,6 +97,8 @@ class Teacher(models.Model):
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TeacherQuerySet.as_manager()
 
     @property
     def is_approved(self):
@@ -233,7 +253,12 @@ class MakeBatch(models.Model):
                 )
 
 
-class StudentQuerySet(models.QuerySet):
+class StudentQuerySet(ApprovalQuerySet):
+    approval = "s_approval"
+
+    def waiting(self):
+        return super().waiting().filter(choose_subjects=True)
+
     def active(self):
         return self.filter(s_approval=True, is_active=True)
 
@@ -338,6 +363,8 @@ class Guardian(models.Model):
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = GuardianQuerySet.as_manager()
 
     @property
     def is_approved(self):

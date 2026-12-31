@@ -1,17 +1,10 @@
 {% extends 'init/base.html' %}
 {% block title %}রেজিস্টার{% endblock title %}
 {% block content %}
-<section class="contact">
-    <div class="heading">
-        <h3>{% if role == "teacher" %}শিক্ষক{% elif role == "guardian" %}অভিভাবক{% else %}শিক্ষার্থী{% endif %} অ্যাকাউন্ট তৈরি করুন</h3>
-    </div>
-    <div class="row">
-        <form method="POST" novalidate>
-            {% csrf_token %}
-            {% include "components/site_form.html" %}
-            <input type="submit" value="রেজিস্টার করে পরবর্তী ধাপে যান" class="btn">
-        </form>
-    </div>
-    <div class="waiting"><p>অ্যাকাউন্ট থাকলে <a href="{% url 'userlogin' %}">লগইন করুন</a>। ভুল ধরন বেছে নিলে <a href="{% url 'register_role' %}">আবার বেছে নিন</a>।</p></div>
+<section class="signup">
+    {% include "registration/steps.html" %}
+    <div class="heading"><h1>{% if role == "teacher" %}শিক্ষক{% elif role == "guardian" %}অভিভাবক{% else %}শিক্ষার্থী{% endif %} অ্যাকাউন্ট</h1><p>পরে এই মোবাইল নম্বর বা ইমেইল দিয়ে লগইন করবেন।</p></div>
+    <form method="post" class="card" novalidate>{% csrf_token %}{% include "components/site_form.html" %}<button type="submit" class="btn red">পরবর্তী ধাপ</button></form>
+    <p class="center">অ্যাকাউন্ট আছে? <a href="{% url 'userlogin' %}">লগইন করুন</a>। ভুল ধরন বেছেছেন? <a href="{% url 'register_role' %}">আবার বাছুন</a>।</p>
 </section>
 {% endblock content %}

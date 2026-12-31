@@ -1,0 +1,20 @@
+{% extends 'panel/base.html' %}
+{% block title %}হাজিরা{% endblock %}
+{% block sub %}<p>{{ day|date:"l, j F Y"|bn }}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% url 'office' 'attendance_sheet' %}"><i class="bx bx-table"></i> মাসের হাজিরা</a>{% endblock %}
+{% block content %}
+<form method="get" class="box filters"><div class="field"><label for="date">তারিখ</label><input class="field-input" type="date" id="date" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div><button class="btn">দেখুন</button></form>
+<div class="stats">{% if summary.percent is None %}{% stat "উপস্থিতি" "–" "bxs-user-check" %}{% else %}{% stat "উপস্থিতি" summary.percent|bn|add:"%" "bxs-user-check" "good" %}{% endif %}{% stat "উপস্থিত" summary.present|bn "bxs-check-circle" "good" %}{% stat "দেরি" summary.late|bn "bxs-time" "warn" %}{% stat "অনুপস্থিত" summary.absent|bn "bxs-user-x" "bad" %}</div>
+{% box "ব্যাচ অনুযায়ী" icon="bxs-grid-alt" %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>ব্যাচ</th><th>শিক্ষার্থী</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th></th></tr></thead>
+<tbody>
+{% for b, count, s in rows %}<tr>
+<td><strong>{{ b }}</strong></td><td>{{ count|bn }}</td><td>{% if s.total %}{{ s.percent|bn }}%{% else %}<span class="badge">নেওয়া হয়নি</span>{% endif %}</td><td>{{ s.absent|bn }}</td><td><a class="btn plain small" href="?batch={{ b.pk }}&date={{ day|date:'Y-m-d' }}">খাতা খুলুন</a></td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "এখনো কোনো ব্যাচ নেই।" "bx-grid-alt" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+<div class="halves">{% box "যারা আসেনি" icon="bxs-user-x" %}
+{% if absent %}{% if sms %}<form method="post" data-ask="সব অনুপস্থিত শিক্ষার্থীর অভিভাবককে SMS পাঠাবেন?">{% csrf_token %}<button class="btn small">সবার অভিভাবককে SMS পাঠান</button></form>{% endif %}
+<ul class="rows">{% for s, text in absent %}<li><span class="grow"><strong>{{ s }}</strong><small>{{ s.class_subjects }}, {{ s.batch }}</small></span><a class="icon-button" href="tel:{{ s.guardian_phone }}" aria-label="ফোন করুন"><i class="bx bxs-phone"></i></a>{% with link=s.guardian_phone|whatsapp:text %}{% if link %}<a class="btn green small" href="{{ link }}" target="_blank" rel="noopener"><i class="bx bxl-whatsapp"></i> জানান</a>{% endif %}{% endwith %}</li>{% endfor %}</ul>{% else %}{% empty "এই দিনে কেউ অনুপস্থিত নেই, অথবা হাজিরা নেওয়া হয়নি।" "bx-check-circle" %}{% endif %}{% endbox %}
+{% box "আগে থেকে ছুটি চেয়েছে" icon="bxs-calendar-minus" %}{% if notes %}<ul class="rows">{% for n in notes %}<li><span class="grow"><strong>{{ n.student }}</strong><small>{{ n.reason }}</small></span></li>{% endfor %}</ul>{% else %}{% empty "কেউ ছুটি চায়নি।" "bx-calendar-minus" %}{% endif %}{% endbox %}</div>
+{% endblock %}

@@ -1,44 +1,25 @@
-{% extends 'student/dash_base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}মার্কশিট{% endblock %}
+{% block actions %}{% if result %}<button type="button" class="btn plain" data-print><i class="bx bx-printer"></i> প্রিন্ট</button>{% endif %}{% endblock %}
 {% block content %}
-<h1>পরীক্ষার ফলাফল</h1>
-<br>
-<form method="GET" class="no-print">
-    <label for="examType">কোন পরীক্ষার ফল দেখবে?</label>
-    <div class="two-columns">
-        <select id="examType" name="exam_id" class="input-field">
-            <option value="">পরীক্ষা বেছে নাও</option>
-            {% for e in exam %}<option value="{{ e.id }}"{% if e == chosen %} selected{% endif %}>{{ e.exam_name }}</option>{% endfor %}
-        </select>
-        <div><button type="submit" class="edit-button" style="margin-top:0">ফল দেখো</button></div>
-    </div>
+<form method="get" class="box filters no-print">
+    <div class="field"><label for="examType">পরীক্ষা</label><select id="examType" name="exam_id" class="field-input"><option value="">বেছে নাও</option>{% for e in exam %}<option value="{{ e.id }}"{% if e == chosen %} selected{% endif %}>{{ e.exam_name }}</option>{% endfor %}</select></div>
+    <button type="submit" class="btn">ফল দেখো</button>
 </form>
-{% if result %}
-<div class="bottom-data">
-    <div class="orders">
-        <div class="paper-title">
-            <h2>{{ site.name }}</h2>
-            <p>{{ chosen }}</p>
-            <p><b>{{ student }}</b>, আইডি {{ student.s_id }}, {{ student.class_subjects }}</p>
-        </div>
-        <table>
-            <thead><tr><th>বিষয়</th><th>মার্ক</th><th>পূর্ণমান</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead>
-            <tbody>
-                {% for m in result.marks %}
-                <tr><td>{{ m.subject }}</td><td>{{ m.mark|number }}</td><td>{{ chosen.out_of|bn }}</td><td>{{ m.the_grade }}</td><td>{{ m.the_point|bn }}</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <br>
-        <div class="figures">
-            <div>মোট<b>{{ result.total|number }}/{{ result.full|bn }}</b></div>
-            <div>জিপিএ<b>{{ result.gpa|bn }}</b></div>
-            <div>ফল<b>{% if result.passed %}পাস{% else %}ফেল{% endif %}</b></div>
-            <div>ক্লাসে স্থান<b>{{ result.position|bn }}/{{ result.candidates|bn }}</b></div>
-        </div>
-        <button type="button" class="edit-button no-print" data-print><i class='bx bx-printer' style="font-size:1rem"></i> প্রিন্ট</button>
-    </div>
+{% if result %}{% box css="paper" %}
+<div class="paper-title"><h2>{{ site.name }}</h2><p>{{ chosen }}</p><p><b>{{ student }}</b>, আইডি {{ student.s_id }}, {{ student.class_subjects }}</p></div>
+<div class="stats">
+{% stat "মোট" result.total|number|add:"/"|add:result.full_bn "bxs-calculator" %}
+{% stat "জিপিএ" result.gpa|bn "bxs-star" %}
+{% if result.passed %}{% stat "ফল" "পাস" "bxs-check-circle" "good" %}{% else %}{% stat "ফল" "ফেল" "bxs-x-circle" "bad" %}{% endif %}
+{% stat "ক্লাসে স্থান" result.position|bn "bxs-trophy" "warn" "" result.candidates_bn %}
 </div>
-{% elif not exam %}
-<p class="empty">এখনো কোনো পরীক্ষার ফল প্রকাশ হয়নি।</p>
-{% endif %}
-{% endblock content %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>বিষয়</th><th>মার্ক</th><th>পূর্ণমান</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead>
+<tbody>
+{% for m in result.marks %}<tr>
+<td>{{ m.subject }}</td><td>{{ m.mark|number }}</td><td>{{ chosen.out_of|bn }}</td><td>{{ m.the_grade }}</td><td>{{ m.the_point|bn }}</td>
+</tr>{% empty %}<tr><td colspan="5">{% empty "মার্ক নেই।" "bx-inbox" %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endbox %}{% elif not exam %}{% box %}{% empty "এখনো কোনো পরীক্ষার ফল প্রকাশ হয়নি।" "bx-trophy" %}{% endbox %}{% endif %}
+{% endblock %}

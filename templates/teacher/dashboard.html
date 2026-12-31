@@ -1,68 +1,31 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}আপনার ড্যাশবোর্ড{% endblock %}
+{% block sub %}<p>{{ user.teacher }}</p>{% endblock %}
 {% block content %}
-<h1>আপনার ড্যাশবোর্ড</h1>
-<br>
-<div class="analyse">
-    {% url 'teacher_dashb' 'your_subject' as link %}{% dash_card link "যেসব বিষয় পড়ান" "বিষয়" "book.png" %}
-    {% url 'teacher_dashb' 'attendance' as link %}{% dash_card link "আজকের ক্লাসের" "হাজিরা" "class.png" %}
-    {% url 'teacher_dashb' 'quiz' as link %}{% dash_card link "কুইজ নিন এখন" "কুইজ" "quiz.png" %}
-    {% url 'teacher_dashb' 'note' as link %}{% dash_card link "সকল শিট+" "নোট" "note.png" %}
-    {% url 'teacher_dashb' 'hw' as link %}{% dash_card link "বাড়ির কাজ দিন" "কাজ" "hw.png" %}
-    {% url 'teacher_dashb' 'routine' as link %}{% dash_card link "ক্লাস শিডিউল" "রুটিন" "routine.png" %}
+<div class="stats">
+{% url 'teacher_dashb' 'your_student' as link %}{% stat "আপনার শিক্ষার্থী" student_count|bn "bxs-group" "" link %}
+{% url 'teacher_dashb' 'routine' as link %}{% stat "আজকের ক্লাস" today|length|bn|add:"টি" "bxs-chalkboard" "" link %}
+{% url 'teacher_dashb' 'hw' as link %}{% if to_check %}{% stat "দেখা বাকি বাড়ির কাজ" to_check|bn|add:"টি" "bxs-edit" "bad" link %}{% else %}{% stat "দেখা বাকি বাড়ির কাজ" "নেই" "bxs-edit" "good" link %}{% endif %}
+{% url 'teacher_dashb' 'add_mark' as link %}{% stat "মার্ক দেওয়ার পরীক্ষা" open_exams|bn|add:"টি" "bxs-pencil" "warn" link %}
 </div>
-<!-- End of Analyses -->
-
-<!-- New Users Section -->
-<div class="new-users">
-    <h2>নতুন যারা আপনার ব্যাচে এসেছে</h2>
-    <div class="user-list">
-        {% for usr in newuser %}
-        <div class="user">
-            <img src="{{ usr|picture }}" alt="">
-            <h2>{{ usr.s_name }}</h2>
-            <p>{% if usr.user.last_login %}{{ usr.user.last_login|ago }} এসেছিল{% else %}এখনো লগইন করেনি{% endif %}</p>
-        </div>
-        {% empty %}
-        <p class="empty">রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের এখানে দেখা যাবে।</p>
-        {% endfor %}
-        {% if newuser %}
-        <div class="user">
-            <a href="{% url 'teacher_dashb' 'your_student' %}" style="display:flex;flex-direction:column;align-items:center;">
-                <i class='bx bx-plus-medical'></i>
-                <p>সবাইকে দেখুন</p>
-            </a>
-        </div>
-        {% endif %}
-    </div>
+<div class="tiles">
+{% url 'teacher_dashb' 'attendance' as link %}{% dash_card link "আজকের ক্লাসের" "হাজিরা" "class.png" %}
+{% url 'teacher_dashb' 'add_mark' as link %}{% dash_card link "পরীক্ষার" "মার্কস" "exam.png" %}
+{% url 'teacher_dashb' 'quiz' as link %}{% dash_card link "কুইজ নিন এখন" "কুইজ" "quiz.png" %}
+{% url 'teacher_dashb' 'note' as link %}{% dash_card link "সকল শিট+" "নোট" "note.png" %}
+{% url 'teacher_dashb' 'hw' as link %}{% dash_card link "বাড়ির কাজ দিন" "কাজ" "hw.png" to_check %}
+{% url 'teacher_dashb' 'routine' as link %}{% dash_card link "ক্লাস শিডিউল" "রুটিন" "routine.png" %}
 </div>
-<!-- End of New Users Section -->
-{% endblock content %}
-
-{% block reminder %}
-<div class="reminders">
-    <div class="header">
-        <h2>আজকের ক্লাস</h2>
-        <span style="font-size:20px"><i class='bx {% if reminders %}bxs-bell-ring bx-tada{% else %}bxs-bell{% endif %}'></i></span>
-    </div>
-    {% if to_check %}
-    <div class="notification deactive">
-        <div class="icon"><span><i class='bx bx-edit'></i></span></div>
-        <div class="content"><a href="{% url 'teacher_dashb' 'hw' %}"><h3>{{ to_check|bn }}টি জমা কাজ দেখা বাকি</h3></a></div>
-    </div>
-    {% endif %}
-    {% for c in today %}
-    <div class="notification{% if c in reminders %} deactive{% endif %}">
-        <div class="icon"><span><i class='bx bxs-volume-full'></i></span></div>
-        <div class="content">
-            <div class="info">
-                <h3>{{ c.class_name }}, {{ c.subject }}</h3>
-                <small class="text_muted">{{ c.batch }}, {{ c.start_class|clock }} – {{ c.end_class|clock }}</small>
-                {% if c in reminders %}<br><small class="danger">একটু পরেই শুরু</small>{% endif %}
-            </div>
-        </div>
-    </div>
-    {% empty %}
-    <p>আজ কোনো ক্লাস নেই।</p>
-    {% endfor %}
+<div class="split">
+<div>
+{% if announcements %}{% box "অফিসের নোটিশ" icon="bxs-megaphone" %}{% include "components/announcements.html" %}{% endbox %}{% endif %}
+{% url 'teacher_dashb' 'your_student' as link %}
+{% box "নতুন যারা আপনার ব্যাচে এসেছে" icon="bxs-user-plus" link=link link_text="সবাইকে দেখুন" %}
+{% if newuser %}<div class="people">{% for s in newuser %}<a href="{% url 'teacher_student' s.pk %}"><img src="{{ s|picture }}" alt=""><strong>{{ s }}</strong><small>{% if s.user.last_login %}{{ s.user.last_login|ago }} এসেছিল{% else %}এখনো লগইন করেনি{% endif %}</small></a>{% endfor %}</div>{% else %}{% empty "রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের এখানে দেখা যাবে।" "bx-group" %}{% endif %}
+{% endbox %}
 </div>
-{% endblock reminder %}
+{% box "আজকের ক্লাস" icon="bxs-time" %}
+{% if today %}<ul class="rows">{% for c in today %}<li><i class="row-icon bx bxs-chalkboard{% if c in reminders %} warn{% endif %}"></i><span class="grow"><strong>{{ c.class_name }}, {{ c.subject }}</strong><small>{{ c.batch }}, {{ c.start_class|clock }} – {{ c.end_class|clock }}</small>{% if c in reminders %}<span class="badge warn">একটু পরেই শুরু</span>{% endif %}</span><a class="btn plain small" href="{% url 'teacher_dashb' 'attendance' %}?batch={{ c.batch_id }}">হাজিরা</a></li>{% endfor %}</ul>{% else %}{% empty "আজ কোনো ক্লাস নেই।" "bx-coffee" %}{% endif %}
+{% endbox %}
+</div>
+{% endblock %}

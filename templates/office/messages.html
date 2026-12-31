@@ -1,0 +1,13 @@
+{% extends 'panel/base.html' %}
+{% block title %}বার্তা পাঠান{% endblock %}
+{% block content %}
+{% box "নতুন বার্তা" icon="bxs-envelope" %}<form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">বার্তা পাঠান</button></div></form>{% endbox %}
+{% box "শেষ পাঠানো বার্তা" icon="bx-history" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>শিরোনাম</th><th>কাকে</th><th>কবে</th><th>অবস্থা</th></tr></thead>
+<tbody>
+{% for m in sent %}<tr>
+<td>{{ m }}</td><td>{{ m.message_for }}</td><td>{{ m.upload_at|ago }}</td><td>{% if m.visited %}<span class="badge good">দেখেছে</span>{% else %}<span class="badge">এখনো দেখেনি</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো বার্তা পাঠানো হয়নি।" "bx-envelope" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

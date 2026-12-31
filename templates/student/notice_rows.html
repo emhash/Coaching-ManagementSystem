@@ -1,0 +1,1 @@
+{% if notice %}<ul class="rows">{% for n in notice %}<li><i class="row-icon bx bxs-megaphone"></i><span class="grow">{{ n.notice }}<small>{{ n.teacher }}, {{ n.created_at|date:"j F"|bn }}</small></span></li>{% endfor %}</ul>{% else %}{% empty empty_text "bxs-megaphone" %}{% endif %}

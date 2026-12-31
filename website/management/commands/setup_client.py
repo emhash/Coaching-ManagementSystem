@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from users.models import ClassWithSubject
-from website.models import Blog, Category, SiteInfo
+from website.models import Blog, Category, Faq, SampleQuestion, SiteInfo
 
 CLIENTS = Path(__file__).resolve().parents[2] / "clients"
 
@@ -28,6 +28,13 @@ class Command(BaseCommand):
         SiteInfo.objects.update_or_create(pk=1, defaults=data["site"])
         for order, (icon, title, text) in enumerate(data["categories"], start=1):
             Category.objects.update_or_create(title=title, defaults={"icon": icon, "text": text, "order": order})
+        for order, (question, answer) in enumerate(data.get("faqs", []), start=1):
+            Faq.objects.update_or_create(question=question, defaults={"answer": answer, "order": order})
+        for order, (question, options, correct) in enumerate(data.get("questions", []), start=1):
+            answers = {f"option_{n}": text for n, text in enumerate(options, start=1)}
+            SampleQuestion.objects.update_or_create(
+                question=question, defaults={**answers, "correct": correct, "order": order}
+            )
         for blog in data["blogs"]:
             Blog.objects.get_or_create(title=blog["title"], defaults=blog)
 

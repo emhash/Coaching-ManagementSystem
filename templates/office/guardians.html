@@ -1,0 +1,12 @@
+{% extends 'panel/base.html' %}
+{% block title %}অভিভাবক{% endblock %}
+{% block content %}
+{% include "office/password.html" %}{% box "যাঁদের অ্যাকাউন্ট আছে" icon="bxs-group" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>নাম</th><th>সন্তান</th><th>মোবাইল</th><th></th></tr></thead>
+<tbody>
+{% for g in page %}<tr>
+<td><strong>{{ g }}</strong></td><td>{% for c in g.children.all %}<a href="{% url 'office_student' c.pk %}">{{ c }}</a>{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td><td><a href="tel:{{ g.user.phone_number }}">{{ g.user.phone_number|default:"–" }}</a></td><td><div class="buttons">{% if perms.users.change_customuser and not g.user.is_staff %}<form method="post" action="{% url 'office_password' 'guardian' g.pk %}" data-ask="পুরনো পাসওয়ার্ড আর কাজ করবে না। নতুন পাসওয়ার্ড দেবেন?">{% csrf_token %}<button class="btn plain small">নতুন পাসওয়ার্ড</button></form>{% endif %}{% if perms.users.change_guardian %}<a class="btn plain small" href="{% url 'admin:users_guardian_change' g.pk %}">বদলান</a>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="4">{% empty "এখনো কোনো অভিভাবক অ্যাকাউন্ট খোলেননি।" "bx-group" %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "components/pager.html" %}{% endbox %}
+{% endblock %}

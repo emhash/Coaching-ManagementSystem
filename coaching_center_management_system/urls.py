@@ -7,3 +7,4 @@ urlpatterns = [
 ]
 
 handler403 = 'home.views.page_403'
+handler404 = 'home.views.page_404'

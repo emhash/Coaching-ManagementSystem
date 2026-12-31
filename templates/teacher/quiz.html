@@ -1,34 +1,14 @@
-{% extends 'teacher/base.html' %}
+{% extends 'panel/base.html' %}
+{% block title %}কুইজ{% endblock %}
 {% block content %}
-<h1>কুইজ তৈরি করুন</h1>
-<br>
-<div class="bottom-data">
-    <div class="orders">
-        <form method="POST" enctype="multipart/form-data">{% csrf_token %}{% form_fields form %}<button type="submit" class="edit-button">কুইজ তৈরি করুন</button></form>
-    </div>
-</div>
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title="এ পর্যন্ত যেসব কুইজ নিয়েছেন বা নিবেন" search=True %}
-        <table>
-            <thead>
-                <tr><th>কুইজ</th><th>শ্রেণী</th><th>বিষয়</th><th>শুরু</th><th>সময়</th><th>প্রশ্ন ও ফল</th></tr>
-            </thead>
-            <tbody>
-                {% for q in quizes %}
-                <tr>
-                    <td>{{ q.name }}</td>
-                    <td>{{ q.class_name }}</td>
-                    <td>{{ q.subject }}</td>
-                    <td>{% if q.start_from %}{{ q.start_from|date:"j M"|bn }}, {{ q.start_from|clock }}{% else %}–{% endif %}</td>
-                    <td>{{ q.duration|bn }} মিনিট</td>
-                    <td><a href="{% url 'make_question' q.uid %}">{{ q.category.count|bn }}টি প্রশ্ন, খুলুন</a></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="empty">এখনো কোনো কুইজ নেননি।</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endblock content %}
+<details class="box"{% if form.errors or not quizes %} open{% endif %}><summary><i class="bx bx-plus-circle"></i> নতুন কুইজ তৈরি করুন</summary><form method="post">{% csrf_token %}{% form_fields form %}<div class="buttons"><button type="submit" class="btn">কুইজ তৈরি করুন</button></div></form></details>
+{% box "সব কুইজ" icon="bxs-timer" search=True %}
+<div class="table-wrap"><table class="table">
+<thead><tr><th>কুইজ</th><th>শ্রেণী</th><th>বিষয়</th><th>শুরু</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody>
+{% for q in quizes %}<tr>
+<td><strong>{{ q.name }}</strong></td><td>{{ q.class_name }}</td><td>{{ q.subject }}</td><td>{% if q.start_from %}{{ q.start_from|date:"j M"|bn }}, {{ q.start_from|clock }}{% else %}–{% endif %}</td><td>{% if q.state == "empty" %}<span class="badge bad">প্রশ্ন নেই</span>{% elif q.state == "open" %}<span class="badge good">চলছে</span>{% elif q.state == "soon" %}<span class="badge info">শুরু হবে</span>{% else %}<span class="badge">শেষ</span>{% endif %}</td>
+<td><div class="buttons"><a class="btn plain small" href="{% url 'make_question' q.uid %}">{{ q.category.count|bn }}টি প্রশ্ন, ফল</a>{% if not q.is_locked %}<form action="{% url 'delete_quiz' q.pk %}" method="post" data-ask="এই কুইজ ও এর সব প্রশ্ন মুছবেন?">{% csrf_token %}<button type="submit" class="btn danger small">মুছুন</button></form>{% endif %}</div></td>
+</tr>{% empty %}<tr><td colspan="6">{% empty "এখনো কোনো কুইজ নেননি।" "bx-timer" %}</td></tr>{% endfor %}
+</tbody></table></div>{% endbox %}
+{% endblock %}

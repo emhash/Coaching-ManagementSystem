@@ -1,0 +1,29 @@
+{% extends 'panel/base.html' %}
+{% block title %}সারসংক্ষেপ{% endblock %}
+{% block sub %}<p>{{ today|date:"l, j F Y"|bn }}</p>{% endblock %}
+{% block actions %}{% if perms.users.add_student %}<a class="btn" href="{% url 'office' 'admit' %}"><i class="bx bx-user-plus"></i> নতুন ভর্তি</a>{% endif %}{% if perms.fees.view_fee %}<a class="btn plain" href="{% url 'office' 'fees' %}"><i class="bx bx-wallet"></i> বেতন নিন</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="stats">
+{% url 'office' 'students' as link %}{% stat "শিক্ষার্থী" student_count|bn "bxs-graduation" "" link %}
+{% url 'office' 'teachers' as link %}{% stat "শিক্ষক" teacher_count|bn "bxs-chalkboard" "" link %}
+{% url 'office' 'attendance' as link %}{% if attendance.percent is None %}{% stat "আজ উপস্থিত" "–" "bxs-user-check" "" link "হাজিরা নেওয়া হয়নি" %}{% else %}{% stat "আজ উপস্থিত" attendance.percent|bn|add:"%" "bxs-user-check" "good" link %}{% endif %}
+{% if money %}{% url 'office' 'accounts' as link %}{% stat "এ মাসে আদায়" money.income|money "bxs-bank" "good" link %}{% url 'office' 'fees' as link %}{% stat "মোট বাকি" due|money "bxs-wallet" "bad" link %}{% endif %}
+</div>
+{% if counts.approvals or counts.enquiries or counts.leaves or absence_count %}{% box "আপনার জন্য অপেক্ষা করছে" icon="bxs-bell-ring" %}<ul class="rows">
+{% if counts.approvals %}<li><i class="row-icon warn bx bxs-user-check"></i><span class="grow">{{ counts.approvals|bn }}টি নতুন অ্যাকাউন্টের অনুমোদন বাকি</span><a class="btn small" href="{% url 'office' 'approvals' %}">দেখুন</a></li>{% endif %}
+{% if counts.enquiries %}<li><i class="row-icon warn bx bxs-phone-call"></i><span class="grow">{{ counts.enquiries|bn }} জন ওয়েবসাইট থেকে যোগাযোগ করেছেন</span><a class="btn small" href="{% url 'office' 'enquiries' %}?status=new">দেখুন</a></li>{% endif %}
+{% if counts.leaves %}<li><i class="row-icon bx bxs-calendar-minus"></i><span class="grow">শিক্ষকের {{ counts.leaves|bn }}টি ছুটির আবেদন</span><a class="btn small" href="{% url 'office' 'leaves' %}">দেখুন</a></li>{% endif %}
+{% if absence_count %}<li><i class="row-icon bx bxs-user-x"></i><span class="grow">আজ {{ absence_count|bn }} জন শিক্ষার্থী আগে থেকে ছুটি চেয়েছে</span><a class="btn plain small" href="{% url 'office' 'attendance' %}">দেখুন</a></li>{% endif %}
+</ul>{% endbox %}{% endif %}
+<div class="split"><div>
+{% url 'office' 'routine' as link %}
+{% box "আজকের ক্লাস" icon="bxs-time" link=link link_text="রুটিন" %}
+{% if classes %}<ul class="rows">{% for c in classes %}<li><i class="row-icon bx bxs-chalkboard"></i><span class="grow"><strong>{{ c.class_name }}, {{ c.subject }}</strong><small>{{ c.batch }}, {{ c.start_class|clock }} – {{ c.end_class|clock }}, {{ c.teacher|default:"শিক্ষক ঠিক হয়নি" }}</small></span></li>{% endfor %}</ul>{% else %}{% empty "আজ কোনো ক্লাস নেই।" "bx-coffee" %}{% endif %}{% endbox %}
+</div><div>
+{% url 'office' 'enquiries' as link %}
+{% box "ভর্তির আগ্রহ" icon="bxs-phone-call" link=link link_text="সব দেখুন" %}
+{% if enquiries %}<ul class="rows">{% for e in enquiries %}<li><span class="grow"><strong>{{ e.name }}</strong><small>{{ e.phone|bn }}{% if e.free_class_ends %}, ফ্রি ক্লাস শেষ {{ e.free_class_ends|date:"j F"|bn }}{% endif %}</small></span><a class="icon-button" href="tel:{{ e.phone }}" aria-label="{{ e.name }} কে ফোন করুন"><i class="bx bxs-phone"></i></a></li>{% endfor %}</ul>{% else %}{% empty "নতুন কেউ যোগাযোগ করেনি।" "bx-phone" %}{% endif %}{% endbox %}
+{% box "ব্যাচে আসন" icon="bxs-grid-alt" %}
+{% if batches %}<ul class="rows">{% for b, left in batches %}<li><span class="grow">{{ b }}</span><span class="badge {% if left > 0 %}good{% else %}bad{% endif %}">{% if left > 0 %}{{ left|bn }}টি খালি{% else %}পূর্ণ{% endif %}</span></li>{% endfor %}</ul>{% else %}{% empty "সব সেটিংস থেকে আগে শিফট ও ব্যাচ তৈরি করুন।" "bx-grid-alt" %}{% endif %}{% endbox %}
+</div></div>
+{% endblock %}

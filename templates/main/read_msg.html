@@ -1,11 +1,7 @@
-{% extends base %}
+{% extends 'panel/base.html' %}
+{% block title %}{{ sms.headline }}{% endblock %}
+{% block sub %}<p>অফিস, {{ sms.upload_at|date:"j F Y"|bn }}</p>{% endblock %}
+{% block actions %}<a class="btn plain" href="{% if user.role == 'teacher' %}{% url 'teacher_dashb' 'msg' %}{% else %}{% url 'student_dashb' 'message' %}{% endif %}">সব বার্তা</a>{% endblock %}
 {% block content %}
-<div class="bottom-data">
-    <div class="orders">
-        {% include "components/box_header.html" with title=sms.headline %}
-        <p>{{ sms.upload_at|date:"j F Y"|bn }}</p>
-        <br>
-        <div class="rich">{{ sms.description|default:""|safe }}</div>
-    </div>
-</div>
-{% endblock content %}
+{% box %}<div class="rich">{% if sms.description %}{{ sms.description|safe }}{% else %}{{ sms.headline }}{% endif %}</div>{% endbox %}
+{% endblock %}
