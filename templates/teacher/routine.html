@@ -1,66 +1,27 @@
-{% extends "teacher/base.html" %}
-{% load static %}
+{% extends 'teacher/base.html' %}
 {% block content %}
-
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>শিডিউল রুটিন</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div>    
+        {% include "components/box_header.html" with title="শিডিউল রুটিন" search=True %}
         <table>
             <thead>
-                <tr>
-                    <th>শিফট</th>
-                    <th>ব্যাচ</th>
-                    <th>শ্রেণী</th>
-                    <th>বিষয়</th>
-                    <th>শুরু</th>
-                    <th>শেষ</th>
-
-                    
-                </tr>
+                <tr><th>বিষয়</th><th>শ্রেণী</th><th>ব্যাচ</th><th>বার</th><th>শুরু</th><th>শেষ</th></tr>
             </thead>
             <tbody>
-
-                {% if routine %}
                 {% for r in routine %}
                 <tr>
-                    <td>
-                        {{r.batch.shift}}
-                    </td>
-                <td>
-                    {{r.batch.batch_name}}
-                </td> 
-                <td>
-                    {{r.class_name}}
-                </td>
-                <td>
-                    {{r.subject}}
-                </td>
-                <td>
-                    {{r.start_class}}
-                </td> 
-                <td>
-                    {{r.end_class}}
-                </td> 
-            </tr>
-            {% endfor %}
-                
-                
-                {% else %}
-                <tr>
-                    <td colspan="5"><h2>দুঃখিত আপনার কোনো বিষয় / শিক্ষার্থী নেই</h2></td>
+                    <td>{{ r.subject }}</td>
+                    <td>{{ r.class_name }}</td>
+                    <td>{{ r.batch }}</td>
+                    <td>{{ r.day_names }}</td>
+                    <td>{{ r.start_class|clock }}</td>
+                    <td>{{ r.end_class|clock }}</td>
                 </tr>
-                {% endif %}
+                {% empty %}
+                <tr><td colspan="6" class="empty">দুঃখিত আপনার কোনো ক্লাস নেই।</td></tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
-
 {% endblock content %}
-
-

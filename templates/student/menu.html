@@ -1,0 +1,18 @@
+<ul class="side-menu">
+    {% url 'student_dashb' 'home' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-home'></i>হোম</a></li>
+    {% url 'student_dashb' 'result' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-calendar'></i>সকল রেজাল্ট</a></li>
+    {% url 'student_dashb' 'class' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-book-open'></i>তোমার ক্লাস</a></li>
+    {% url 'student_dashb' 'attendance' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-user-check'></i>হাজিরা</a></li>
+    {% url 'student_dashb' 'fees' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-wallet'></i>বেতন</a></li>
+    {% url 'student_dashb' 'message' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-bell'></i>বার্তা</a></li>
+    {% url 'student_dashb' 'feedback' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-user'></i>ফিডব্যাক দাও</a></li>
+    {% url 'edit_profile' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bx-cog'></i>সেটিংস</a></li>
+</ul>

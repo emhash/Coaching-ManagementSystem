@@ -7,14 +7,6 @@
 Django project 2023 | Python
 ✔ Live Demo: <a href='https://coachings.pythonanywhere.com/'> Demo</a>
 
-Demo Account Detail:
-
-test mail: teacher1@gmail.com
-
-password: demo1234
-
-
-
 <h2 align='center'>
 Teacher Dashboard's demo of few part.
 </h2>
@@ -41,29 +33,73 @@ Main website home page demo
 </div>
 
 </div>
-<h3>Features - </h3>
-» Student DashBoard <br>
-» Teacher DashBoard <br>
-» Admin Panel <br>
-» Marks, Routine, Exam, Results, Notes, Fees and Many More Manage<br>
-» Greate FrontEnd UI <br>
-» Article read, comment and many more.. <br>
-<br>
 
+## Features
 
-<h3>Builds With:</h3>
-<h2>
-» Django 
-» Python 
-» Html 
-» CSS 
-» JS 
-</h2>
+| Who | Can do |
+|---|---|
+| Visitor | Classes, categories, teachers, reviews, blog, contact form that reaches the admin panel |
+| Student | Results with GPA and position, routine, notes, homework submission, timed quiz, attendance, fees with receipts, ID card, messages, feedback |
+| Guardian | The same pages for each linked child |
+| Teacher | Attendance, marks for a whole class at once, notes, homework check, quiz with automatic marking, notices, leave, wallet |
+| Admin | Approval, seats, routine with clash check, exams, monthly fees in one click, payments, salaries, expenses, website texts |
 
+Builds with Django, Python, HTML, CSS and JS.
 
+## Run it
 
+Python 3.10 or newer.
 
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                   # then change SECRET_KEY
+python manage.py migrate
+python manage.py setup_client cscz                     # name, phone, address and texts of the client
+python manage.py createsuperuser
+python manage.py runserver
+```
 
+**You already have a database:** back it up and run `migrate`. Nothing is lost. The database is no longer in Git, so
+after switching to this branch bring the old one back once with `git show master:db.sqlite3 > db.sqlite3`.
 
+Tests: `python manage.py test --buffer`
 
+## Where things are
 
+```
+home/        website and panels
+  views/     public, account, student, teacher, guardian, files (one small function per page)
+  forms.py   every form; services.py: results and quiz rules
+users/       accounts and all coaching models
+attendance/  daily register            fees/     fees, payments, salaries, expenses
+website/     site texts, blog, contact; clients/<name>.json holds one client's content
+core/        helpers with no coaching code inside
+templates/components/   card, table header, form, messages: used by every panel
+static/css/  style.css website, d.css student and guardian, tdash.css teacher, components.css shared
+```
+
+**Add a page:** write one function in `home/views/student.py` or `teacher.py`, add it to `PAGES`, add a template.
+
+## Use parts in another project
+
+| Copy | You get |
+|---|---|
+| `core/text.py`, `core/grading.py`, `core/schedule.py` | BD phone and Bangla digits, SSC/HSC grade and GPA, routine clash check. Plain Python |
+| `core/html.py`, `core/validators.py`, `core/templatetags/ui.py` | Safe rich text, upload checks, `bn`, `money`, `clock`, `ago` filters |
+| `users/backends.py` | Login with email or phone |
+| `home/decorators.py` | `@role_required("teacher")` |
+| `attendance/`, `fees/` | Whole apps; they only need a `Student` and `Teacher` model |
+| `static/js/panel.js`, `static/css/components.css` | Tables that turn into cards on phones, table search, quiz timer |
+
+**New client:** copy `website/clients/cscz.json`, change the texts, run `python manage.py setup_client <name>`.
+Everything can also be edited in the admin panel.
+
+## Going live
+
+- `.env`: `DEBUG=False`, a new `SECRET_KEY`, your domain in `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+- Run `python manage.py collectstatic`.
+- Do **not** map `/media/` in the web server (on PythonAnywhere: remove that static file mapping). Django serves it and
+  keeps notes, homework and leave papers private.
+
+Not included: SMS, online payment, password reset by email (the admin sets a new password).

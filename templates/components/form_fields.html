@@ -1,0 +1,12 @@
+{% if form.non_field_errors %}<div class="message-box error" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{{ form.media }}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{% elif field.widget_type == "checkbox" %}
+<div class="field"><label class="check-line">{{ field }} {{ field.label }}</label>{{ field.errors }}</div>
+{% else %}
+<div class="field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} (ঐচ্ছিক){% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+    {{ field.errors }}
+</div>
+{% endif %}{% endfor %}

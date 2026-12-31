@@ -1,15 +1,11 @@
-
-{% if user.role == "student" %}
-{%  include "main/m1.html" %}
-
-{% elif user.role == "teacher" %}
-
-{% include "main/m2.html" %}
-
-{% elif user.role == "guardian" %}
-
-{% include "main/dash_base.html" %}
-
-{% endif %}
-
-
+{% extends base %}
+{% block content %}
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title=sms.headline %}
+        <p>{{ sms.upload_at|date:"j F Y"|bn }}</p>
+        <br>
+        <div class="rich">{{ sms.description|default:""|safe }}</div>
+    </div>
+</div>
+{% endblock content %}

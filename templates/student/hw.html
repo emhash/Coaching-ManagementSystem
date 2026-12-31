@@ -1,43 +1,26 @@
-{% extends "student/dash_base.html" %}
-{% load static %}
-
+{% extends 'student/dash_base.html' %}
 {% block content %}
-
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>তোমার বিষয় ভিত্তিক বাড়ির কাজ</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div>
+        {% include "components/box_header.html" with title="তোমার বিষয় ভিত্তিক বাড়ির কাজ" search=True %}
         <table>
             <thead>
-                <tr>
-                    <th>তোমার বাড়ির কাজ</th>
-                    <th>বিষয়</th>
-                    <th>শিক্ষক</th>
-                    <th>জমা দেওয়ার শেষ সময়</th>
-                </tr>
+                <tr><th>তোমার বাড়ির কাজ</th><th>বিষয়</th><th>শিক্ষক</th><th>জমা দেওয়ার শেষ দিন</th><th>অবস্থা</th></tr>
             </thead>
             <tbody>
-                {% for queryset in hw %}
-                    {% for m in queryset %}
-                        <tr>
-                            <td><a href="{% url "view_hw" m.id %}">{{ m.title }} </a></td>
-                            <td>{{ m.subject }}</td>
-                            <td>{{ m.teacher }}</td>
-                            <td>{{ m.last_day_of_submit }}</td>
-                        </tr>
-                    {% endfor %}
+                {% for m, sub in hw %}
+                <tr>
+                    <td>{% if child %}{{ m.title }}{% else %}<a href="{% url 'view_hw' m.id %}">{{ m.title }}</a>{% endif %}</td>
+                    <td>{{ m.subject }}</td>
+                    <td>{{ m.teacher|default:"–" }}</td>
+                    <td>{{ m.last_day_of_submit|date:"j F Y"|bn }}</td>
+                    <td>{% if sub.is_checked %}<span class="status-tag completed">দেখা হয়েছে</span>{% elif sub %}<span class="status-tag completed">জমা হয়েছে</span>{% elif m.is_open %}<span class="status-tag pending">বাকি</span>{% else %}<span class="status-tag absent">জমা হয়নি</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="empty">এখনো কোনো বাড়ির কাজ দেওয়া হয়নি।</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
-
 {% endblock content %}
-
-
-

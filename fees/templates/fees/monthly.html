@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post" class="card card-body" style="max-width:480px">{% csrf_token %}
+  <p>সব নিয়মিত শিক্ষার্থীর নামে শ্রেণী অনুযায়ী বেতন ধরা হবে, ছাড় থাকলে বাদ যাবে। একই মাসে দুবার চাপলেও দুবার ধরা হবে না।</p>
+  {% for field in form %}
+  <div class="mb-3"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+  {% endfor %}
+  <button class="btn btn-success" type="submit">বেতন ধরুন</button>
+</form>
+{% endblock %}

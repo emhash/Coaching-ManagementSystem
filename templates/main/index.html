@@ -1,30 +1,26 @@
 {% extends 'init/base.html' %}
-{% load static %}
 
-{% block title %}Home{% endblock title %}
+{% block title %}হোম{% endblock title %}
 {% block content %}
 
 {% if user.is_authenticated %}
 
-{% if user.student.s_approval or user.teacher.t_approval or user.guardian.g_approval  %}
+{% if user.is_approved %}
 {% include 'home/sendtodash.html' %}
-
 {% else %}
-
 {% include 'home/approval.html' %}
-
 {% endif %}
 
 {% else %}
 
 {% include 'home/basic.html' %}
-{% include 'home/category.html' %}
+{% if categories %}{% include 'home/category.html' %}{% endif %}
+{% if classes %}{% include 'home/price.html' %}{% endif %}
+{% if teachers %}{% include 'home/teachers.html' %}{% endif %}
+{% if reviews %}{% include 'home/review.html' %}{% endif %}
+{% if blogs %}{% include 'home/blog.html' %}{% endif %}
 {% include 'home/contact.html' %}
-{% include 'home/review.html' %}
-{% include 'home/blog.html' %}
-
 
 {% endif %}
-
 
 {% endblock content %}

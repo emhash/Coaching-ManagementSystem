@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+from decouple import Csv, config
+from django.core.exceptions import ImproperlyConfigured
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = os.path.join(BASE_DIR , 'static')
@@ -8,11 +11,13 @@ TEMPLATE_DIR = os.path.join(BASE_DIR , 'templates')
 
 
 
-SECRET_KEY = 'django-insecure-2umndol*4555i_*2vw_dl##ueh96qf+#_vi#dqwbqxxn*#8p00'
-
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+# Read from the .env file, so secrets never go to GitHub
+DEBUG = config('DEBUG', default=False, cast=bool)
+SECRET_KEY = config('SECRET_KEY', default='')
+if not SECRET_KEY:
+    raise ImproperlyConfigured('SECRET_KEY is missing. Copy .env.example to .env and set it.')
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
 
 
@@ -24,17 +29,20 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'core',
     'home',
     'users',
-    'multiselectfield',
+    'attendance',
+    'fees',
+    'website',
     'django_extensions',
     'ckeditor',
-    
 
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -56,8 +64,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'home.public.common_data',
+                'home.context_processors.common_data',
             ],
+            'builtins': ['core.templatetags.ui', 'home.templatetags.panel'],
         },
     },
 ]
@@ -92,7 +101,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'bn'
 
 TIME_ZONE = 'Asia/Dhaka'
 
@@ -112,6 +121,30 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 AUTH_USER_MODEL = 'users.CustomUser'
+AUTHENTICATION_BACKENDS = ['users.backends.EmailOrPhoneBackend']
+LOGIN_URL = 'userlogin'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
+
+# Folders inside media/ that need permission. They are only sent by home.views.files.
+PROTECTED_MEDIA = ('notes', 'xm_schedule', 'tacher_reasons', 'homework')
+MAX_UPLOAD_MB = 10
+
+# A short toolbar that also fits on a phone
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'Custom',
+        'toolbar_Custom': [['Bold', 'Italic', 'Underline'], ['NumberedList', 'BulletedList'], ['Undo', 'Redo']],
+        'width': '100%',
+        'height': 200,
+        'versionCheck': False,
+    },
+}
+SILENCED_SYSTEM_CHECKS = ['ckeditor.W001']  # text is cleaned with nh3 before saving, see core/html.py
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = config('HTTPS', default=True, cast=bool)
 
 GRAPH_MODELS = {
   'all_applications': True,
@@ -144,7 +177,6 @@ JAZZMIN_UI_TWEAKS = {
     "navbar_fixed": True,
     "layout_boxed": False,
     "footer_fixed": False,
-    "sidebar_fixed": True,
     "sidebar": "sidebar-dark-info",
     "sidebar_nav_small_text": True,
     "sidebar_disable_expand": False,

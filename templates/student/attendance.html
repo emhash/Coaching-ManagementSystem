@@ -1,0 +1,34 @@
+{% extends 'student/dash_base.html' %}
+{% block content %}
+<div class="bottom-data">
+    <div class="orders">
+        <div class="figures">
+            <div>এ মাসে উপস্থিতি<b>{% if month.percent is None %}–{% else %}{{ month.percent|bn }}%{% endif %}</b></div>
+            <div>মোট উপস্থিতি<b>{% if overall.percent is None %}–{% else %}{{ overall.percent|bn }}%{% endif %}</b></div>
+            <div>দেরি<b>{{ overall.late|bn }} দিন</b></div>
+            <div>অনুপস্থিত<b>{{ overall.absent|bn }} দিন</b></div>
+        </div>
+    </div>
+</div>
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title="হাজিরা খাতা" %}
+        <table>
+            <thead>
+                <tr><th>তারিখ</th><th>বার</th><th>অবস্থা</th></tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.date|date:"j F Y"|bn }}</td>
+                    <td>{{ r.date|date:"l" }}</td>
+                    <td><span class="status-tag {{ r.status }}">{{ r.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="empty">এখনো হাজিরা নেওয়া হয়নি।</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock content %}

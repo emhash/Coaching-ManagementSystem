@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+*.sqlite3
+/staticfiles/
+/media/*
+!/media/avatar.png
+!/media/teacher.png
+!/media/coaching.pdf
+.idea/
+.vscode/

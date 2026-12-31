@@ -1,16 +1,16 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Guardian Registration</title>
-</head>
-<body>
-    <h1>Guardian Registration</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Register</button>
-    </form>
-    <a href="{% url 'logout' %}"><input type="button" value="LOGOUT" style="color: #red; background-color: #4B70E2; border: none; border-radius: 25px; padding: 10px 20px; font-weight: bold; font-size: 16px; letter-spacing: 1.15px; box-shadow: 2px 2px 4px #d1d9e6, -2px -2px 4px #f9f9f9; outline: none; cursor: pointer;"></a>
-
-</body>
-</html>
+{% extends 'init/base.html' %}
+{% block title %}অন্যান্য তথ্য{% endblock title %}
+{% block content %}
+<section class="contact">
+    <div class="heading">
+        <h3>অভিভাবকের তথ্য দিন</h3>
+    </div>
+    <div class="row">
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% include "components/site_form.html" %}
+            <input type="submit" value="তথ্য জমা দিন" class="btn">
+        </form>
+    </div>
+</section>
+{% endblock content %}

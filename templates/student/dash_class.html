@@ -1,39 +1,25 @@
 {% extends 'student/dash_base.html' %}
-
 {% block content %}
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>তোমার ক্লাস ও বিষয়</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div>
+        {% include "components/box_header.html" with title="তোমার ক্লাস ও বিষয়" search=True %}
         <table>
             <thead>
-                <tr>
-                    <th>তোমার ক্লাস</th>
-                    <th>বিষয়</th>
-                    <th>শিক্ষক</th>
-                    <th>শিক্ষক(Pic)</th>
-                </tr>
+                <tr><th>বিষয়</th><th>তোমার ক্লাস</th><th>শিক্ষক</th><th>ছবি</th></tr>
             </thead>
             <tbody>
-                {% for queryset in routine %}
-                    {% for d in queryset %}
-                        <tr>
-                            <td>{{ d.class_name }}</td>
-                            <td>{{ d.subject }}</td>
-                            <td>{{ d.teacher }}</td>
-                            <td><img src="{{ d.teacher.profile_pic.url }}" alt="teacher profile pic"></td>
-                        </tr>
-                    {% endfor %}
+                {% for d in routine %}
+                <tr>
+                    <td>{{ d.subject }}</td>
+                    <td>{{ d.class_name }}</td>
+                    <td>{{ d.teacher|default:"–" }}</td>
+                    <td>{% if d.teacher %}<img src="{{ d.teacher|picture }}" alt="">{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="empty">তোমার ব্যাচের ক্লাস এখনো ঠিক হয়নি।</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
 {% endblock content %}
-
- 

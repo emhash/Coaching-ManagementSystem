@@ -1,0 +1,6 @@
+<ul class="side-menu">
+    {% url 'guardian_dashb' 'home' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bxs-home'></i>হোম</a></li>
+    {% url 'edit_profile' as link %}
+    <li class="{% if request.path == link %}active{% endif %}"><a href="{{ link }}"><i class='bx bx-cog'></i>সেটিংস</a></li>
+</ul>

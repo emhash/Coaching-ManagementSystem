@@ -1,49 +1,16 @@
 {% extends 'init/base.html' %}
-{% load static %}
-{% block title %}Others info fill{% endblock title %}
+{% block title %}অন্যান্য তথ্য{% endblock title %}
 {% block content %}
-<section class="contact" id="contact">
-        <div class="heading">
-            <h3> অন্যান্য তথ্য দিন</h3> 
-            <br> 
-        </div>
-        <div class="row">
-
-            <form class="form" id="a-form" action="" method="POST" novalidate>
-                {% csrf_token %}
-                <div class="inputBox" style="margin-bottom: 0px;">
-                    {% for field in form %}
-                    {% if field.name != 'class_subjects' and field.name != 'shift' %}
-                        {{ field }}
-                    {% endif %}
-
-                    <div class="iBox">
-
-                        {% if field.errors %}
-                        <p>{{ field.errors.as_text }}</p>
-                        {% endif %}
-                    </div>
-                    
-                    {% endfor %}
-                  
-                </div>
-                <h2 style="color:darkred;">আপনি যে ক্লাসে ভর্তি হবেন তা নির্ধারণ করুন। *</h2>
-                <div class="inputBox" style="margin-bottom: 0px;">
-                    {{ form.class_subjects }}
-                </div>
-                <h2 style="color:darkred;">আপনি যে Shift ভর্তি হবেন তা নির্ধারণ করুন। *</h2>
-
-                <div class="inputBox" style="margin-bottom: 0px;">
-                    {{ form.shift }}
-                </div>
-
-                {% if form.non_field_errors %}
-                    {% for error in form.non_field_errors %}
-                    <p style="color: red;">{{ error }}</p>
-                    {% endfor %}
-            {% endif %}
-                <input type="submit" value="পরবর্তী ধাপে প্রবেশ করুন" class="btn">
-            </form>
-        </div>
+<section class="contact">
+    <div class="heading">
+        <h3>অন্যান্য তথ্য দিন</h3>
+    </div>
+    <div class="row">
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% include "components/site_form.html" %}
+            <input type="submit" value="পরবর্তী ধাপে প্রবেশ করুন" class="btn">
+        </form>
+    </div>
 </section>
 {% endblock content %}

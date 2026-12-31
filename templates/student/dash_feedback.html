@@ -1,41 +1,20 @@
 {% extends 'student/dash_base.html' %}
-{% block css %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.js"></script>
-
-
-{% endblock css %}
 {% block content %}
-
-
 <div class="bottom-data">
     <div class="orders">
-        
         <form method="post">
             {% csrf_token %}
-            <input type="hidden" name="star_rating" id="star_rating">
-            <h3>তোমার প্রতিষ্ঠান অথাবা শিক্ষক সম্পর্কে <span style="color:red;"> কোনো অভিযোগ থাকলে </span> লিখতে পারো।</h3>
-            <textarea class="input-field" name="speech" id="speech" cols="30" rows="10">{{ data.report }}</textarea>
-            
-            <h3>আমাদের প্রতিষ্ঠান এর সবকিছু বিবেচনায় তোমার রেটিং দাও </h3>
-            <div id="rateYo"></div>
-            <button type="submit">Submit</button>
+            <h3>তোমার প্রতিষ্ঠান অথবা শিক্ষক সম্পর্কে মতামত বা অভিযোগ থাকলে লিখতে পারো।</h3>
+            {{ form.report }}{{ form.report.errors }}
+            <br><br>
+            <h3>আমাদের প্রতিষ্ঠান এর সবকিছু বিবেচনায় তোমার রেটিং দাও </h3>
+            <fieldset class="stars" aria-label="রেটিং">
+                {% for n in "54321" %}<input type="radio" name="rate_us" id="star{{ n }}" value="{{ n }}"{% if form.rate_us.value|stringformat:"s" == n %} checked{% endif %} required><label for="star{{ n }}" title="{{ n|bn }}">★</label>{% endfor %}
+            </fieldset>
+            {{ form.rate_us.errors }}
+            <label class="check-line">{{ form.may_publish }} আমার নামসহ এই মতামত ওয়েবসাইটে দেখানো যাবে</label>
+            <button type="submit" class="edit-button">মতামত পাঠাও</button>
         </form>
-
     </div>
 </div>
-
-<script>
-    $(function () {
-        $("#rateYo").rateYo({
-            rating: {{ data.rate_us|default:1 }},
-            fullStar: true,
-            onSet: function (rating) {
-                $('#star_rating').val(rating);
-            }
-        });
-    });
-</script>
-
 {% endblock content %}

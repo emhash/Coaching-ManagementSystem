@@ -1,35 +1,16 @@
-{% extends "student/dash_base.html" %}
-{% load static %}
-
+{% extends 'student/dash_base.html' %}
 {% block content %}
-
-<h1>তোমার জন্য বাড়ির কাজ </h1>
+<h1>তোমার জন্য শিট ও নোট</h1>
 <br>
 <div class="my_msg">
-    {% for work in note %}
-    
-    <div>
-        <div class="the_box_uv">
-        
-            <span class="material-icons-sharp">
-                
-                <i class='bx bxs-inbox'></i>
-            </span>
-            {% for w in work %}
-            {{w.title}}
-            
-            <span class="sign"> <a href="{% url "downloadfile" "NoteAndSheet" w.id %}">Download</a></span>
-            {% endfor %}
-        </div>
+    {% for w in note %}
+    <div class="the_box_uv">
+        <span class="material-icons-sharp"><i class='bx bxs-inbox'></i></span>
+        <span class="grow">{{ w }}<br><small>{{ w.subject }}{% if w.teacher %}, {{ w.teacher }}{% endif %}</small></span>
+        <span class="sign"><a href="{% url 'downloadfile' "NoteAndSheet" w.id %}">Download</a></span>
     </div>
- 
+    {% empty %}
+    <p class="empty">এখনো কোনো শিট দেওয়া হয়নি।</p>
     {% endfor %}
-
-
-
 </div>
-
 {% endblock content %}
-
-
-

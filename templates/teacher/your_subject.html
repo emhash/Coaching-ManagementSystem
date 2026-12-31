@@ -1,59 +1,25 @@
 {% extends 'teacher/base.html' %}
-{% load static %}
 {% block content %}
-
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>আপনি যেসব বিষয় পড়ান</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div> 
-    <table>
-        <thead>
-            <tr>
-                <th>শিফট</th>
-                
-                <th>শ্রেণী</th>
-                <th>বিষয়</th>
-                
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-
-            {% if subs %}
-            {% for s in subs %}
-            <tr>
-            <td>
-                {{s.batch.shift}}
-            </td>
-            {% comment %} <td>
-                {{s.batch.batch_name}}
-            </td> {% endcomment %}
-            <td>
-                {{s.class_name}}
-            </td>
-            <td>
-                {{s.subject}}
-            </td>
-            {% comment %} <td>
-                {{s.start_class}}
-            </td> {% endcomment %}
-        </tr>
-        {% endfor %}
-            
-            
-            {% else %}
-            <tr>
-                <td colspan="5"><h2>দুঃখিত আপনার কোনো বিষয় / শিক্ষার্থী নেই</h2></td>
-            </tr>
-            {% endif %}
-        </tbody>
-    </table>
+        {% include "components/box_header.html" with title="আপনি যেসব বিষয় পড়ান" search=True %}
+        <table>
+            <thead>
+                <tr><th>বিষয়</th><th>শ্রেণী</th><th>শিফট</th><th>ব্যাচ</th></tr>
+            </thead>
+            <tbody>
+                {% for s in subs %}
+                <tr>
+                    <td>{{ s.subject }}</td>
+                    <td>{{ s.class_name }}</td>
+                    <td>{{ s.batch.shift }}</td>
+                    <td>{{ s.batch.batch_name }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="empty">দুঃখিত আপনার কোনো বিষয় নেই।</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
-</div>
-
-
 {% endblock content %}

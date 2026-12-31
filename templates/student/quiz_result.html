@@ -1,0 +1,17 @@
+{% extends 'student/dash_base.html' %}
+{% block content %}
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title=quiz.name %}
+        <div class="figures"><div>তোমার নম্বর<b>{{ attempt.score|bn }}/{{ quiz.total_marks|bn }}</b></div></div>
+        {% if show_answers %}
+        {% for q in quiz.questions %}
+        <div class="question">
+            <p style="font-size:18px"><b>{{ forloop.counter|bn }}. {{ q.ques_name }}</b></p>
+            {% for a in q.question.all %}<div class="option{% if a.is_correct %} right{% elif a.pk in picked %} wrong{% endif %}">{% if a.is_correct %}<i class='bx bx-check'></i>{% elif a.pk in picked %}<i class='bx bx-x'></i>{% endif %} {{ a.answer }}{% if a.pk in picked %} (তোমার উত্তর){% endif %}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        {% else %}<br><p>সবার সময় শেষ হলে সঠিক উত্তর দেখা যাবে: {{ quiz.end_at|date:"j F"|bn }}, {{ quiz.end_at|clock }}</p>{% endif %}
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,25 @@
+{% extends 'teacher/base.html' %}
+{% block content %}
+<h1>{{ homework }}</h1>
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title="জমা দেওয়া কাজ" %}
+        {% for s in submissions %}
+        <div class="question">
+            <h3>{{ s.student }} {% if s.is_checked %}<span class="status-tag completed">দেখা হয়েছে</span>{% endif %}</h3>
+            {% if s.answer %}<p style="white-space:pre-line">{{ s.answer }}</p>{% endif %}
+            {% if s.file %}<p><a href="{% url 'downloadfile' 'HomeWorkSubmission' s.pk %}"><i class='bx bx-download'></i> খাতার ফাইল</a></p>{% endif %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.pk }}"><input class="input-field" name="comment" maxlength="250" value="{{ s.comment }}" placeholder="মন্তব্য (ঐচ্ছিক)" aria-label="{{ s.student }} এর কাজে মন্তব্য"><button class="edit-button" type="submit">দেখা শেষ</button></form>
+        </div>
+        {% empty %}<p class="empty">এখনো কেউ জমা দেয়নি।</p>{% endfor %}
+    </div>
+</div>
+{% if missing %}
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title="জমা দেয়নি" %}
+        <p style="font-size:16px">{{ missing|join:", " }}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}

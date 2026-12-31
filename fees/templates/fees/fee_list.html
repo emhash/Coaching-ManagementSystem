@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+<div style="display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;margin-bottom:1rem">
+  <span>এ মাসে আদায় <b>{{ summary.income|money }}</b></span>
+  <span>সম্মানী <b>{{ summary.salary|money }}</b></span>
+  <span>খরচ <b>{{ summary.expense|money }}</b></span>
+  <span>হাতে আছে <b>{{ summary.balance|money }}</b></span>
+  <span>মোট বাকি <b style="color:#c0392b">{{ total_due|money }}</b></span>
+  <a class="btn btn-success" href="{% url 'admin:fees_fee_monthly' %}">মাসের বেতন ধরুন</a>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -4,7 +4,6 @@ from django.conf import settings
 from django.db import migrations, models
 import django.db.models.deletion
 import django.utils.timezone
-import multiselectfield.db.fields
 
 
 class Migration(migrations.Migration):
@@ -113,7 +112,7 @@ class Migration(migrations.Migration):
                 ('profile_pic', models.ImageField(default='avatar.png', upload_to='student')),
                 ('s_id', models.IntegerField(blank=True, null=True)),
                 ('guardian_phone', models.CharField(max_length=15)),
-                ('your_subjects', multiselectfield.db.fields.MultiSelectField(blank=True, max_length=170, null=True)),
+                ('your_subjects', models.CharField(blank=True, max_length=170, null=True)),
                 ('s_phone', models.CharField(blank=True, max_length=15, null=True)),
                 ('guardian_email', models.EmailField(blank=True, max_length=100, null=True)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),

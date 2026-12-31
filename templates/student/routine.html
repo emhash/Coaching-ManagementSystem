@@ -1,43 +1,27 @@
 {% extends 'student/dash_base.html' %}
-
 {% block content %}
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>তোমার ক্লাস রুটিন</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div>
+        {% include "components/box_header.html" with title="তোমার ক্লাস রুটিন" search=True %}
         <table>
             <thead>
-                <tr>
-                    <th>তোমার ব্যাচ </th>
-                    <th>বিষয়</th>
-                    <th>শিক্ষক</th>
-                    <th>ক্লাস শুরু</th>
-                    <th>ক্লাস শেষ</th>
-                    <th>শিফট</th>
-                </tr>
+                <tr><th>বিষয়</th><th>বার</th><th>ক্লাস শুরু</th><th>ক্লাস শেষ</th><th>শিক্ষক</th><th>ব্যাচ</th></tr>
             </thead>
             <tbody>
-                {% for queryset in routine %}
-                    {% for d in queryset %}
-                        <tr>
-                            <td>{{ d.batch.batch_name }}</td>
-                            <td>{{ d.subject }}</td>
-                            <td>{{ d.teacher }}</td>
-                            <td>{{ d.start_class }}</td>
-                            <td>{{ d.end_class }}</td>
-                            <td>{{ d.batch.shift }}</td>
-                        </tr>
-                    {% endfor %}
+                {% for d in routine %}
+                <tr>
+                    <td>{{ d.subject }}</td>
+                    <td>{{ d.day_names }}</td>
+                    <td>{{ d.start_class|clock }}</td>
+                    <td>{{ d.end_class|clock }}</td>
+                    <td>{{ d.teacher|default:"–" }}</td>
+                    <td>{{ d.batch }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty">রুটিন এখনো দেওয়া হয়নি।</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
 {% endblock content %}
-
- 

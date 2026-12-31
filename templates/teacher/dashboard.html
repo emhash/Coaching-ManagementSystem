@@ -1,100 +1,14 @@
 {% extends 'teacher/base.html' %}
-{% load static %}
 {% block content %}
-<style>
-    .time-since {
-      font-size: 12px; 
-      color: #333; 
-      vertical-align: middle; 
-    }
-</style>
-
-  
 <h1>আপনার ড্যাশবোর্ড</h1>
-
-{% for m in messages %}
-    <div class="message-box">
-        {{ m }}
-        <span class="close-button" onclick="this.parentElement.style.display='none'"><i class='bx bxs-no-entry'></i></span>
-    </div>
-{% endfor %}
-
-
+<br>
 <div class="analyse">
-
-    <div class="sales">
-        <a href="{% url "teacher_dashb" 'your_subject' %}">
-            <div class="status">
-                <div class="info">
-                    <h3>যেসব বিষয় পড়ান</h3>
-                    <h1>বিষয়</h1>
-                </div>
-                <div class="progresss">
-                    <img src="{% static "image/book.png" %}" alt="">
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="sales">
-        <a href="{% url "teacher_dashb" 'quiz' %}">
-            <div class="status">
-                <div class="info">
-                    <h3>কুইজ নিন এখন</h3>
-                    <h1>কুইজ</h1>
-                </div>
-                <div class="progresss">
-                    <img src="{% static "image/quiz.png" %}" alt="">
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="sales">
-        <a href="{% url "teacher_dashb" 'note' %}" >
-            <div class="status">
-                <div class="info">
-                    <h3>সকল শিট+</h3>
-                    <h1>নোট</h1>
-                </div>
-                <div class="progresss">
-                    <img src="{% static "image/note.png" %}" alt="">
-                </div>
-            </div>
-        </a>
-    </div>
-
-
-    <div class="sales">
-        <a href="{% url "teacher_dashb" 'hw' %}">
-            <div class="status">
-                <div class="info">
-                    <h3>বাড়ির কাজ দিন</h3>
-                    <h1>কাজ</h1>
-                </div>
-                <div class="progresss">
-                    <img src="{% static "image/hw.png" %}" alt="">
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="sales">
-        <a href="{% url "teacher_dashb" 'routine' %}">
-            <div class="status">
-                <div class="info">
-                    <h3>ক্লাস শিডিউল</h3>
-                    <h1>রুটিন</h1>
-                </div>
-                <div class="progresss">
-                    <img src="{% static "image/routine.png" %}" alt="">
-                </div>
-            </div>
-        </a>
-    </div>
-
-
-
+    {% url 'teacher_dashb' 'your_subject' as link %}{% dash_card link "যেসব বিষয় পড়ান" "বিষয়" "book.png" %}
+    {% url 'teacher_dashb' 'attendance' as link %}{% dash_card link "আজকের ক্লাসের" "হাজিরা" "class.png" %}
+    {% url 'teacher_dashb' 'quiz' as link %}{% dash_card link "কুইজ নিন এখন" "কুইজ" "quiz.png" %}
+    {% url 'teacher_dashb' 'note' as link %}{% dash_card link "সকল শিট+" "নোট" "note.png" %}
+    {% url 'teacher_dashb' 'hw' as link %}{% dash_card link "বাড়ির কাজ দিন" "কাজ" "hw.png" %}
+    {% url 'teacher_dashb' 'routine' as link %}{% dash_card link "ক্লাস শিডিউল" "রুটিন" "routine.png" %}
 </div>
 <!-- End of Analyses -->
 
@@ -102,80 +16,53 @@
 <div class="new-users">
     <h2>নতুন যারা আপনার ব্যাচে এসেছে</h2>
     <div class="user-list">
-
         {% for usr in newuser %}
-        
         <div class="user">
-            <img src="{{usr.profile_pic.url}}">
-            <h2>{{usr.s_name}}</h2>
-            {% if usr.user.is_active_now %}
-            <i class="fas fa-circle text-success"></i> Active Now
-            {% else %}
-                {% if usr.user.last_login %}
-                <p>
-                    <i style="font-size: 15px; color: red; vertical-align: middle; margin-right: 2px; " class='bx bx-time-five bx-spin' ></i></i>
-                    <span class="time-since">{{ usr.user.last_login|timesince }} ago</span>
-                </p>
-                {% else %}
-                <p>Never logged in</p>
-                {% endif %}
-            {% endif %}
-
+            <img src="{{ usr|picture }}" alt="">
+            <h2>{{ usr.s_name }}</h2>
+            <p>{% if usr.user.last_login %}{{ usr.user.last_login|ago }} এসেছিল{% else %}এখনো লগইন করেনি{% endif %}</p>
         </div>
-  
+        {% empty %}
+        <p class="empty">রুটিনে আপনার ক্লাস যোগ হলে শিক্ষার্থীদের এখানে দেখা যাবে।</p>
         {% endfor %}
-
-        <div class="user" >
-            <a href="{% url "teacher_dashb" 'your_student' %}" style="display: flex; flex-direction: column; align-items: center;">
+        {% if newuser %}
+        <div class="user">
+            <a href="{% url 'teacher_dashb' 'your_student' %}" style="display:flex;flex-direction:column;align-items:center;">
                 <i class='bx bx-plus-medical'></i>
-                <p>show more</p>
+                <p>সবাইকে দেখুন</p>
             </a>
         </div>
-        
-
+        {% endif %}
     </div>
 </div>
 <!-- End of New Users Section -->
-
 {% endblock content %}
 
 {% block reminder %}
-
 <div class="reminders">
     <div class="header">
-        <h2>স্মৃতিচিহ্ন (Remiders)</h2>
-        <span style="font-size: 20px;">
-            {% if reminders %}
-            <i class='bx bxs-bell-ring bx-tada'></i>
-            {% else %}
-            <i class='bx bxs-bell'></i>
-            {% endif %}
-        </span>
+        <h2>আজকের ক্লাস</h2>
+        <span style="font-size:20px"><i class='bx {% if reminders %}bxs-bell-ring bx-tada{% else %}bxs-bell{% endif %}'></i></span>
     </div>
-
-
-    {% for c in reminders %}
-    <div class="notification">
-        <div class="icon">
-            <span >
-                <i class='bx bxs-volume-full'></i>
-            </span>
-        </div>
+    {% if to_check %}
+    <div class="notification deactive">
+        <div class="icon"><span><i class='bx bx-edit'></i></span></div>
+        <div class="content"><a href="{% url 'teacher_dashb' 'hw' %}"><h3>{{ to_check|bn }}টি জমা কাজ দেখা বাকি</h3></a></div>
+    </div>
+    {% endif %}
+    {% for c in today %}
+    <div class="notification{% if c in reminders %} deactive{% endif %}">
+        <div class="icon"><span><i class='bx bxs-volume-full'></i></span></div>
         <div class="content">
             <div class="info">
-                <a href="{% url "teacher_dashb" 'routine' %}"><h3>{{c.batch.batch_name}} ব্যাচে {{c.class_name}}এর ক্লাস</h3></a>
-                <small class="text_muted">
-                    {{ c.start_class }} - {{ c.end_class }}
-                </small>
+                <h3>{{ c.class_name }}, {{ c.subject }}</h3>
+                <small class="text_muted">{{ c.batch }}, {{ c.start_class|clock }} – {{ c.end_class|clock }}</small>
+                {% if c in reminders %}<br><small class="danger">একটু পরেই শুরু</small>{% endif %}
             </div>
-            <span >
-                <i class='bx bxs-pencil'></i>
-            </span>
         </div>
     </div>
-    
-    {% comment %} {% endfor %} {% endcomment %}
-{% endfor %}
-
-
+    {% empty %}
+    <p>আজ কোনো ক্লাস নেই।</p>
+    {% endfor %}
+</div>
 {% endblock reminder %}

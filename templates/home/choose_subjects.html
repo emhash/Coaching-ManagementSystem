@@ -1,39 +1,28 @@
 {% extends 'init/base.html' %}
-{% load static %}
 
-{% block title %}Others info fill{% endblock title %}
+{% block title %}বিষয় নির্বাচন{% endblock title %}
 {% block content %}
 
-<section class="blogs" id="blogs">
+<section class="contact">
     <div class="heading">
         <span>শেষ ধাপ </span>
-        <h3>এক নজরে তথ্যগুলো ও বিষয় নির্বাচন</h3>
+        <h3>এক নজরে তথ্যগুলো ও বিষয় নির্বাচন</h3>
     </div>
 
-    <div class="box-container">
-        
-        <div class="box">
-            <img src={{user.student.profile_pic.url}} alt="">
-            <a href="#" class="title">{{user.student.s_name}}</a>
-            <p class="blog-description">নাম : {{ user.student.s_name }} | আইডি : {{ user.student.s_id }} । অভিবাবকের মোবাইল : {{ user.student.guardian_phone }}</p>
-            <p class="blog-description"></p>
-            
-        </div> 
-        
-
-            <form class="box" id="a-form" action="" method="POST" novalidate>
-                {% csrf_token %}
-
-                <select class="select-dropdown" name="selected_subjects" multiple>
-                    {% for subject in user.student.class_subjects.subjects.all %}
-                        <option value="{{ subject.name }}">{{ subject.name }}</option>
-                    {% endfor %}
-                </select>
-        
-                <p class="error-message">অবশই আপনার প্রদান করা তথ্য সঠিক এবং আপনি যেসব বিষয়ে ক্লাস করতে ইচ্ছুক তা নির্বাচন করুন, এই পেজ এ পুনরায় ফিরে আসার উপায় নেই। যদি ভুল করে থাকেন তাহলে এডমিন কে কল করুন, তিনি ঠিক করতে পারবেন।</p>
-                    <button class="submit-button" type="submit">তথ্য নিশ্চিত করুন ও ভর্তি সম্পূর্ণ করুন</button>
-                     
-            </form>    
+    <div class="article waiting">
+        <p>নাম : <b>{{ student_profile.s_name }}</b><br> আইডি : <b>{{ student_profile.s_id }}</b><br> শ্রেণী : <b>{{ student_profile.class_subjects }}</b><br> অভিভাবকের মোবাইল : <b>{{ student_profile.guardian_phone }}</b></p>
+        <p>যেসব বিষয়ে ক্লাস করতে চান সেগুলো বেছে নিন। পরে বদলাতে হলে অফিসে জানাতে হবে।</p>
+        {% for m in messages %}<p class="flash error">{{ m }}</p>{% endfor %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="subject-list">
+                {% for subject in subjects %}
+                <label><input type="checkbox" name="selected_subjects" value="{{ subject.pk }}"> {{ subject }}</label>
+                {% endfor %}
+            </div>
+            <button class="submit-button" type="submit">তথ্য নিশ্চিত করুন ও ভর্তি সম্পূর্ণ করুন</button>
+        </form>
+    </div>
 </section>
 
 {% endblock content %}

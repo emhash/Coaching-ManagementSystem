@@ -1,0 +1,18 @@
+<section class="reviews" id="teachers">
+
+    <div class="heading">
+        <span>শিক্ষকবৃন্দ</span>
+        <h3>যাঁরা পড়ান</h3>
+    </div>
+
+    <div class="box-container">
+        {% for teacher in teachers %}
+        <div class="box">
+            <img src="{{ teacher|picture }}" alt="">
+            <h3>{{ teacher.t_name }}</h3>
+            <p>{{ teacher.qualification }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</section>

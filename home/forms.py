@@ -1,283 +1,400 @@
-from django.core.exceptions import ValidationError
-from django.contrib.auth.forms import UserCreationForm
+from ckeditor.widgets import CKEditorWidget
 from django import forms
-from users.models import CustomUser, Student, Teacher, HomeWork, MakeBatch, Question,Answer, ApplyForLeave, NoticeForStudent
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
+from django.contrib.auth.forms import UserCreationForm
 
-class CommonRegistrationForm(UserCreationForm):
-    class Meta(UserCreationForm.Meta):
-        model = CustomUser
-        fields =['email','phone_number', 'password1', 'password2']
-        
+from core.validators import clean_bd_phone
+from users.models import (
+    ApplyForLeave,
+    Batch,
+    ClassWithSubject,
+    CustomUser,
+    Guardian,
+    HomeWork,
+    HomeWorkSubmission,
+    MakeBatch,
+    MarksOfStudent,
+    NoteAndSheet,
+    NoticeForStudent,
+    QuizCategory,
+    Student,
+    StudetFeedback,
+    Subjects,
+    Teacher,
+)
+from website.models import ContactMessage
+
+
+class StyledFormMixin:
+    """CSS class, placeholder, date pickers and phone checks for every form, in one place."""
+
+    css_class = "input-field"
+    placeholders = {}
+    required_fields = ()
+    phone_fields = ()
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['email'].widget.attrs.update({'class': 'form__input', 'placeholder': 'আপনার ইমেইল লিখুন'})
-        self.fields['email'].label = 'Email'
-        self.fields['phone_number'].widget.attrs.update({'class': 'form__input', 'placeholder': 'আপনার ফোন নম্বার দিন '})
-        self.fields['phone_number'].label = 'phone_number'
+        for name, field in self.fields.items():
+            if isinstance(field, forms.DateTimeField):
+                field.widget = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
+            elif isinstance(field, forms.DateField):
+                field.widget = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+            if isinstance(field.widget, (forms.CheckboxInput, forms.RadioSelect, forms.CheckboxSelectMultiple)):
+                continue
+            field.widget.attrs.setdefault("class", self.css_class)
+            if name in self.placeholders:
+                field.widget.attrs["placeholder"] = self.placeholders[name]
+            if name in self.phone_fields:
+                field.widget.attrs["inputmode"] = "tel"
+        for name in self.required_fields:
+            self.fields[name].required = True
 
-        self.fields['password1'].widget.attrs.update({'class': 'form__input', 'placeholder': 'পাসওয়ার্ড সেট করুন '})
-        self.fields['password1'].label = 'Password'
+    def _clean_fields(self):
+        super()._clean_fields()
+        for name in self.phone_fields:
+            if self.cleaned_data.get(name):
+                try:
+                    self.cleaned_data[name] = clean_bd_phone(self.cleaned_data[name])
+                except forms.ValidationError as error:
+                    self.add_error(name, error)
 
-        self.fields['password2'].widget.attrs.update({'class': 'form__input', 'placeholder': 'পুনরায় পাসওয়ার্ড নিশ্চিত করুন '})
-        self.fields['password2'].label = 'Confirm Password'
+
+# ------------------------------- Registration -------------------------------
+class CommonRegistrationForm(StyledFormMixin, UserCreationForm):
+    css_class = "form__input"
+    required_fields = phone_fields = ("phone_number",)
+    placeholders = {
+        "email": "আপনার ইমেইল লিখুন",
+        "phone_number": "আপনার ফোন নম্বার দিন",
+        "password1": "পাসওয়ার্ড সেট করুন",
+        "password2": "পুনরায় পাসওয়ার্ড নিশ্চিত করুন",
+    }
+
+    class Meta:
+        model = CustomUser
+        fields = ["email", "phone_number"]
+        labels = {"email": "ইমেইল", "phone_number": "মোবাইল নম্বর"}
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower()
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।")
+        return email
 
 
+class StudentForm(StyledFormMixin, forms.ModelForm):
+    css_class = "form__input"
+    required_fields = ("s_name", "class_subjects", "shift")
+    phone_fields = ("guardian_phone", "s_phone")
 
-
-class StudentForm(forms.ModelForm):
     class Meta:
         model = Student
-        fields = (
-            's_name', 'class_subjects', 'guardian_phone', 's_phone', 'guardian_email','shift',
-        )   
-
-    def __init__(self, *args, **kwargs):
-        super(StudentForm, self).__init__(*args, **kwargs)
-
-        placeholders = {
-            's_name': 'শিক্ষার্থী সম্পূর্ণ নাম ',
-            'class_subjects': 'যে ক্লাসে ভর্তি হবেন তা নির্বাচন করুন *',
-            'guardian_phone': 'অভিবাবক এর মোবাইল নাম্বার (আবশ্যিক) *',
-            's_phone': 'আপনার মোবাইল নাম্বার (Optional)',
-            'guardian_email': 'অভিবাবক এর ইমেইল (Optional))',
-            'shift': 'যে Shift ভর্তি হবেন তা নির্বাচন করুন *',
-        }
-
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'form__input'
-            self.fields[field_name].widget.attrs['placeholder'] = placeholders[field_name]
-
-    def clean_guardian_phone(self):
-        guardian_phone = self.cleaned_data.get('guardian_phone')
-        # Add your validation logic here
-        if not guardian_phone.isdigit():
-            raise ValidationError('Guardian phone number should only contain digits.')
-        return guardian_phone
-    
-    def clean_s_name(self):
-        s_name = self.cleaned_data.get('s_name')
-        # Add your validation logic here
-        if s_name is None:
-            raise ValidationError('Can not be empty')
-        return s_name
-    
-    def clean_class_subjects(self):
-        class_subjects = self.cleaned_data.get('class_subjects')
-        # Add your validation logic here
-        if class_subjects is None:
-            raise ValidationError('why empty')
-        return class_subjects
-    
-    def clean_s_phone(self):
-        s_phone = self.cleaned_data.get('s_phone')
-        # Add your validation logic here
-        if not s_phone is None:
-            if not s_phone.isdigit():
-                raise ValidationError('Phone number should only contain digits.')     
-        return s_phone
-    
-    def clean_guardian_email(self):
-        guardian_email = self.cleaned_data.get('guardian_email')
-        # Add your validation logic here
-        
-        return guardian_email
-    def clean_shift(self):
-        shift = self.cleaned_data.get('shift')
-        if shift is None:
-            raise ValidationError('Please select shift')
-        return shift
-
-
-class TeacherForm(forms.ModelForm):
-    class Meta:
-        model = Teacher
-        fields = (
-            't_name', 't_present_adress', 't_permnt_adress', 't_extra_phone',
-        )
-
-    def __init__(self, *args, **kwargs):
-        super(TeacherForm, self).__init__(*args, **kwargs)
-
-        placeholders = {
-            't_name': 'সম্পূর্ণ নাম ',
-            't_present_adress': 'Present adress *',
-            't_permnt_adress': 'Permanent adress *',
-            't_extra_phone': 'মোবাইল নাম্বার (Optional)',
-            
-        }
-        
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'form__input'
-            self.fields[field_name].widget.attrs['placeholder'] = placeholders[field_name]
-    
-    def clean_t_name(self):
-        t_name = self.cleaned_data.get('t_name')
-        if not t_name:
-            raise ValidationError('দুঃখিত! ইহা খালি রাখা যাবে না! ')
-        return t_name
-    
-    def clean_t_present_adress(self):
-        t_present_adress = self.cleaned_data.get('t_present_adress')
-        if not t_present_adress:
-            raise ValidationError('দুঃখিত! ইহা খালি রাখা যাবে না! ')
-        return t_present_adress
-    
-    def clean_t_permnt_adress(self):
-        t_permnt_adress = self.cleaned_data.get('t_permnt_adress')
-        if not t_permnt_adress:
-            raise ValidationError('দুঃখিত! ইহা খালি রাখা যাবে না! ')
-        return t_permnt_adress
-    
-    def clean_t_extra_phone(self):
-        t_extra_phone = self.cleaned_data.get('t_extra_phone')
-        if not t_extra_phone:
-            return t_extra_phone  # Allow it to be optional
-        if not t_extra_phone.isdigit():
-            raise ValidationError('মোবাইল নম্বর শুধু সংখ্যা হতে হবে ')
-        return t_extra_phone
-
-class TeacherProfileForm(forms.ModelForm):
-    class Meta:
-        model = Teacher
-        fields = ['t_name', 'profile_pic', 'teacher_background', 't_present_adress', 't_permnt_adress', 't_extra_phone']
+        fields = ("s_name", "guardian_phone", "s_phone", "guardian_email", "class_subjects", "shift")
         labels = {
-            't_name': 'সম্পূর্ণ নাম',
-            'profile_pic': 'আপনার ছবি',
-            'teacher_background': 'ব্যাকগ্রাউন্ড',
-            't_present_adress': 'বর্তমান ঠিকানা',
-            't_permnt_adress': 'স্থায়ী ঠিকানা',
-            't_extra_phone': 'বাড়তি মোবাইল নাম্বার',
+            "s_name": "শিক্ষার্থীর সম্পূর্ণ নাম",
+            "guardian_phone": "অভিভাবকের মোবাইল নাম্বার",
+            "s_phone": "আপনার মোবাইল নাম্বার",
+            "guardian_email": "অভিভাবকের ইমেইল",
+            "class_subjects": "যে ক্লাসে ভর্তি হবেন",
+            "shift": "যে শিফটে ভর্তি হবেন",
         }
 
     def __init__(self, *args, **kwargs):
-        super(TeacherProfileForm, self).__init__(*args, **kwargs)
-
-        placeholders = {
-            't_name': 'সম্পূর্ণ নাম ',
-            'profile_pic': 'আপনার ছবি',
-            'teacher_background': 'ব্যাকগ্রাউন্ড ',
-            't_present_adress': 'বর্তমান ঠিকানা',
-            't_permnt_adress': 'স্থায়ী ঠিকানা  ',
-            't_extra_phone': 'বাড়তি মোবাইল নাম্বার',
-        }
-
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
-            
-            self.fields[field_name].widget.attrs['placeholder'] = placeholders[field_name]
+        super().__init__(*args, **kwargs)
+        self.fields["class_subjects"].queryset = ClassWithSubject.objects.filter(is_open=True)
 
 
-class PassChangeForm(BasePasswordChangeForm):
+class TeacherForm(StyledFormMixin, forms.ModelForm):
+    css_class = "form__input"
+    required_fields = ("t_name", "teacher_background", "t_present_adress", "t_permnt_adress")
+    phone_fields = ("t_extra_phone",)
+
     class Meta:
-        model = CustomUser 
-        fields = ['old_password', 'new_password1', 'new_password2']
-    def __init__(self, *args, **kwargs):
-        super(PassChangeForm, self).__init__(*args, **kwargs)
+        model = Teacher
+        fields = ("t_name", "teacher_background", "qualification", "t_present_adress", "t_permnt_adress", "t_extra_phone")
+        labels = {
+            "t_name": "সম্পূর্ণ নাম",
+            "teacher_background": "ব্যাকগ্রাউন্ড",
+            "t_present_adress": "বর্তমান ঠিকানা",
+            "t_permnt_adress": "স্থায়ী ঠিকানা",
+            "t_extra_phone": "বাড়তি মোবাইল নাম্বার",
+        }
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
+
+class ChildLinkMixin(forms.Form):
+    """Adds a child by student ID. The guardian phone on file must match too."""
+
+    child_id = forms.IntegerField(label="সন্তানের শিক্ষার্থী আইডি")
+    child_phone = forms.CharField(label="ভর্তির সময় দেওয়া অভিভাবকের মোবাইল")
+
+    def clean(self):
+        data = super().clean()
+        if data.get("child_id") and data.get("child_phone"):
+            self.child = Student.objects.filter(s_id=data["child_id"], guardian_phone=data["child_phone"]).first()
+            if self.child is None:
+                raise forms.ValidationError("এই আইডি ও মোবাইল নাম্বারে কোনো শিক্ষার্থী পাওয়া যায়নি।")
+        return data
 
 
+class GuardianForm(StyledFormMixin, ChildLinkMixin, forms.ModelForm):
+    css_class = "form__input"
+    phone_fields = ("child_phone", "extra_phone_no")
 
-class StudentEditForm(forms.ModelForm):
+    class Meta:
+        model = Guardian
+        fields = ("g_name", "present_adress", "extra_phone_no")
+        labels = {"g_name": "আপনার নাম", "present_adress": "ঠিকানা", "extra_phone_no": "বাড়তি মোবাইল নাম্বার"}
+
+    def save(self, commit=True):
+        guardian = super().save(commit)
+        guardian.children.add(self.child)
+        return guardian
+
+
+# ------------------------------- Profile -------------------------------
+class TeacherProfileForm(StyledFormMixin, forms.ModelForm):
+    phone_fields = ("t_extra_phone",)
+
+    class Meta:
+        model = Teacher
+        fields = ["t_name", "profile_pic", "teacher_background", "qualification", "t_present_adress",
+                  "t_permnt_adress", "t_extra_phone"]
+        labels = {**TeacherForm.Meta.labels, "profile_pic": "আপনার ছবি"}
+        widgets = {"profile_pic": forms.FileInput}
+
+
+class StudentEditForm(StyledFormMixin, forms.ModelForm):
+    required_fields = ("s_name",)
+    phone_fields = ("s_phone",)
+
     class Meta:
         model = Student
-        fields = [
-            's_name',
-            's_phone',
-            'guardian_email',
-            'profile_pic',
-            
-        ]
+        fields = ["s_name", "s_phone", "guardian_email", "profile_pic"]
+        labels = {"s_name": "সম্পূর্ণ নাম", "profile_pic": "তোমার ছবি", "s_phone": "তোমার মোবাইল নাম্বার",
+                  "guardian_email": "অভিভাবকের ইমেইল"}
+        widgets = {"profile_pic": forms.FileInput}
 
-        labels = {
-            's_name': 'সম্পূর্ণ নাম',
-            'profile_pic': 'তোমার ছবি',
-            's_id': 'তোমার আইডি ',
-            's_phone': 'তোমার মোবাইল নাম্বার',
-        }
 
-    def __init__(self, *args, **kwargs):
-        super(StudentEditForm, self).__init__(*args, **kwargs)
+class GuardianEditForm(StyledFormMixin, forms.ModelForm):
+    phone_fields = ("extra_phone_no",)
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
+    class Meta(GuardianForm.Meta):
+        pass
 
-  
 
-class HomeWorkForm(forms.ModelForm):
-    last_day_of_submit = forms.DateField(
-    widget=forms.TextInput(attrs={'type': 'date'}),
-    input_formats=['%Y-%m-%d']
-        )
+class PassChangeForm(StyledFormMixin, BasePasswordChangeForm):
+    pass
+
+
+PROFILE_FORMS = {"student": StudentEditForm, "teacher": TeacherProfileForm, "guardian": GuardianEditForm}
+
+
+# ------------------------------- Teacher -------------------------------
+class TeachingFormMixin(StyledFormMixin):
+    """Only the classes, batches and subjects this teacher really teaches, checked together."""
+
+    class_field = "for_class"
+
+    def __init__(self, *args, teacher, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.teacher = teacher
+        self.slots = MakeBatch.objects.filter(teacher=teacher)
+        self.fields[self.class_field].queryset = ClassWithSubject.objects.filter(makebatch__in=self.slots).distinct()
+        self.fields["subject"].queryset = Subjects.objects.filter(makebatch__in=self.slots).distinct()
+        if "batch" in self.fields:
+            self.fields["batch"].queryset = Batch.objects.filter(makebatch__in=self.slots).distinct()
+        for name in (self.class_field, "subject"):
+            self.fields[name].required = True
+
+    def clean(self):
+        data = super().clean()
+        chosen = {"class_name": data.get(self.class_field), "subject": data.get("subject")}
+        if "batch" in self.fields:
+            chosen["batch"] = data.get("batch")
+        if all(chosen.values()) and not self.slots.filter(**chosen).exists():
+            raise forms.ValidationError("রুটিন অনুযায়ী আপনি এই শ্রেণী, ব্যাচ ও বিষয় একসাথে পড়ান না।")
+        return data
+
+    def save(self, commit=True):
+        self.instance.teacher = self.teacher
+        return super().save(commit)
+
+
+TEACHING_LABELS = {"title": "শিরোনাম", "for_class": "শ্রেণী", "batch": "ব্যাচ", "subject": "বিষয়"}
+
+
+class HomeWorkForm(TeachingFormMixin, forms.ModelForm):
     class Meta:
         model = HomeWork
-        fields = ['title', 'hw_detail', 'last_day_of_submit', 'for_class', 'batch', 'subject']
+        fields = ["title", "hw_detail", "last_day_of_submit", "for_class", "batch", "subject"]
+        labels = {**TEACHING_LABELS, "hw_detail": "বিস্তারিত", "last_day_of_submit": "জমা দেওয়ার শেষ দিন"}
+        widgets = {"hw_detail": CKEditorWidget}
 
-    def __init__(self, *args, **kwargs):
-        super(HomeWorkForm, self).__init__(*args, **kwargs)
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
-
-        self.fields['last_day_of_submit'].widget.attrs['placeholder'] = "Ex: 2023-11-12"
-        
-
-  
-from users.models import NoteAndSheet
-
-class NoteAndSheetForm(forms.ModelForm):
+class NoteAndSheetForm(TeachingFormMixin, forms.ModelForm):
     class Meta:
         model = NoteAndSheet
-        fields = ['title', 'for_class', 'batch', 'subject', 'upload_note']
+        fields = ["title", "for_class", "batch", "subject", "upload_note"]
+        labels = {**TEACHING_LABELS, "upload_note": "ফাইল"}
 
-    def __init__(self, *args, **kwargs):
-        super(NoteAndSheetForm, self).__init__(*args, **kwargs)
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
+class QuizForm(TeachingFormMixin, forms.ModelForm):
+    class_field = "class_name"
+    required_fields = ("start_from",)
+    placeholders = {"name": "যেমন: সিটি-০১, অধ্যায়-০১"}
 
-  
-
-class QuestionForm(forms.ModelForm):
     class Meta:
-        model = Question
-        fields = ['ques_name', 'mark', 'how_many_answer_for_this_ques']
+        model = QuizCategory
+        fields = ["name", "class_name", "subject", "duration", "start_from", "end_at"]
+        labels = {"name": "কুইজের নাম", "class_name": "শ্রেণী", "subject": "বিষয়", "duration": "সময় (মিনিট)",
+                  "start_from": "শুরুর তারিখ ও সময়", "end_at": "শেষ তারিখ ও সময়"}
 
-    def __init__(self, *args, **kwargs):
-        super(QuestionForm, self).__init__(*args, **kwargs)
+    def clean(self):
+        data = super().clean()
+        if data.get("start_from") and data.get("end_at") and data["end_at"] <= data["start_from"]:
+            self.add_error("end_at", "শেষ সময় শুরুর পরে হতে হবে।")
+        return data
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
 
-  
+class QuestionForm(StyledFormMixin, forms.Form):
+    """One question with up to six options; ``options`` and ``correct`` come out checked."""
 
-class AnswerForm(forms.ModelForm):
+    ques_name = forms.CharField(label="প্রশ্ন", max_length=400)
+    mark = forms.IntegerField(label="এই প্রশ্নের মান", min_value=1, max_value=100, initial=1)
+
+    def __init__(self, *args, options=4, **kwargs):
+        self.count = min(max(options, 2), 6)
+        super().__init__(*args, **kwargs)
+        for i in range(self.count):
+            self.fields[f"answer_{i}"] = forms.CharField(
+                max_length=150, required=i < 2,
+                widget=forms.TextInput(attrs={"class": "input-field", "placeholder": f"Option - {i + 1}"}),
+            )
+        self.fields["correct_answer"] = forms.TypedChoiceField(
+            coerce=int, choices=[(i, i) for i in range(self.count)],
+            error_messages={"required": "কোন উত্তরটি সঠিক তা বেছে দিন।"},
+        )
+
+    def option_rows(self):
+        return [(i, self[f"answer_{i}"]) for i in range(self.count)]
+
+    def clean(self):
+        data = super().clean()
+        options = [data.get(f"answer_{i}", "") for i in range(self.count)]
+        correct = data.get("correct_answer")
+        if correct is not None and not options[correct]:
+            self.add_error("correct_answer", "যে উত্তরটি সঠিক বলেছেন সেই ঘরটি খালি।")
+        filled = [o for o in options if o]
+        if len(set(filled)) != len(filled):
+            raise forms.ValidationError("দুটি উত্তর একই হয়ে গেছে।")
+        data["options"] = [(text, i == correct) for i, text in enumerate(options) if text]
+        return data
+
+
+class MarkSheetForm(StyledFormMixin, forms.Form):
+    """One mark box per student, saved together. An empty box means no mark."""
+
+    def __init__(self, *args, students, exam, subject, **kwargs):
+        self.students, self.exam, self.subject = list(students), exam, subject
+        super().__init__(*args, **kwargs)
+        self.saved = {m.std_id: m for m in MarksOfStudent.objects.filter(
+            exam_type=exam, subject=subject.name, std__in=self.students
+        ).select_related("exam_type")}
+        for student in self.students:
+            old = self.saved.get(student.pk)
+            self.fields[f"m{student.pk}"] = forms.DecimalField(
+                min_value=0, max_value=exam.out_of, max_digits=6, decimal_places=2, required=False,
+                initial=old.mark.normalize().__format__("f") if old else None,
+                widget=forms.NumberInput(attrs={
+                    "class": "input-field", "step": "any", "aria-label": f"{student} এর মার্ক",
+                }),
+            )
+
+    def rows(self):
+        return [(s, self[f"m{s.pk}"], self.saved.get(s.pk)) for s in self.students]
+
+    def save(self):
+        for student in self.students:
+            mark, key = self.cleaned_data[f"m{student.pk}"], {
+                "exam_type": self.exam, "subject": self.subject.name, "std": student,
+            }
+            if mark is None:
+                MarksOfStudent.objects.filter(**key).delete()
+            else:
+                MarksOfStudent.objects.update_or_create(**key, defaults={"mark": mark, "batch": student.batch})
+
+
+class NoticeForm(StyledFormMixin, forms.ModelForm):
     class Meta:
-        model = Answer
-        fields = ['answer', 'is_correct']
+        model = NoticeForStudent
+        fields = ["batch", "student", "notice", "notice_last_for"]
+        labels = {
+            "batch": "পুরো ব্যাচকে দিতে চাইলে ব্যাচ", "student": "অথবা একজন শিক্ষার্থী", "notice": "নোটিশ লিখুন",
+            "notice_last_for": "যত তারিখ পর্যন্ত দেখাবে",
+        }
 
-    def __init__(self, *args, **kwargs):
-        super(AnswerForm, self).__init__(*args, **kwargs)
+    def __init__(self, *args, teacher, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.teacher = teacher
+        self.fields["batch"].queryset = Batch.objects.filter(makebatch__teacher=teacher).distinct()
+        self.fields["student"].queryset = Student.objects.of_teacher(teacher)
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
+    def clean(self):
+        data = super().clean()
+        if bool(data.get("batch")) == bool(data.get("student")):
+            raise forms.ValidationError("হয় একটি ব্যাচ, নয়তো একজন শিক্ষার্থী বেছে নিন।")
+        return data
 
-  
 
-class ApplyLeaveForm(forms.ModelForm):
-    attachment = forms.FileField(
-        widget=forms.FileInput(attrs={'required': False})
-    )
-    
+class ApplyLeaveForm(StyledFormMixin, forms.ModelForm):
+    required_fields = ("from_date", "to_date")
+
     class Meta:
         model = ApplyForLeave
-        fields = ['reason_for_apply', 'description', 'attachment']
+        fields = ["reason_for_apply", "from_date", "to_date", "description", "attachment"]
+        labels = {"reason_for_apply": "ছুটির কারণ", "from_date": "কবে থেকে", "to_date": "কবে পর্যন্ত",
+                  "description": "বিস্তারিত", "attachment": "কাগজপত্র"}
+        widgets = {"description": forms.Textarea(attrs={"rows": 5})}
 
-    def __init__(self, *args, **kwargs):
-        super(ApplyLeaveForm, self).__init__(*args, **kwargs)
+    def clean(self):
+        data = super().clean()
+        if data.get("from_date") and data.get("to_date") and data["to_date"] < data["from_date"]:
+            self.add_error("to_date", "শেষ তারিখ শুরুর আগে হতে পারে না।")
+        return data
 
-        for field_name in self.fields:
-            self.fields[field_name].widget.attrs['class'] = 'input-field'
-            
+
+# ------------------------------- Student -------------------------------
+class SubmissionForm(StyledFormMixin, forms.ModelForm):
+    class Meta:
+        model = HomeWorkSubmission
+        fields = ["answer", "file"]
+        widgets = {"answer": forms.Textarea(attrs={"rows": 6}), "file": forms.FileInput}
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("answer") and not data.get("file"):
+            raise forms.ValidationError("উত্তর লিখো অথবা খাতার ছবি দাও।")
+        return data
+
+
+class FeedbackForm(StyledFormMixin, forms.ModelForm):
+    required_fields = ("rate_us",)
+
+    class Meta:
+        model = StudetFeedback
+        fields = ["report", "rate_us", "may_publish"]
+
+
+# ------------------------------- Website -------------------------------
+class ContactForm(StyledFormMixin, forms.ModelForm):
+    """``website`` is a trap: people never see it, bots fill it."""
+
+    website = forms.CharField(required=False)
+    phone_fields = ("phone",)
+    placeholders = {"name": "আপনার নাম", "email": "ঈমেইল (না দিলেও হবে)", "phone": "মোবাইল নং",
+                    "subject": "যে বিষয়ে বলবেন", "message": "আপনার কথা"}
+
+    class Meta:
+        model = ContactMessage
+        fields = ["name", "email", "phone", "subject", "message"]

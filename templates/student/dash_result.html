@@ -1,46 +1,25 @@
 {% extends 'student/dash_base.html' %}
-
 {% block content %}
-
 <div class="bottom-data">
     <div class="orders">
-        <div class="header">
-            <i class='bx bx-receipt'></i>
-            <h3>সকল পরীক্ষার রেজাল্টসমূহ</h3>
-            <i class='bx bx-filter'></i>
-            <i class='bx bx-search'></i>
-        </div>
+        {% include "components/box_header.html" with title="সকল পরীক্ষার রেজাল্টসমূহ" search=True %}
         <table>
             <thead>
-                <tr>
-                    <th>তোমার নাম </th>
-                    <th>পরীক্ষা</th>
-                    <th>বিষয়</th>
-                    <th>মার্ক</th>
-                </tr>
+                <tr><th>পরীক্ষা</th><th>বিষয়</th><th>মার্ক</th><th>গ্রেড</th></tr>
             </thead>
             <tbody>
                 {% for m in marks %}
-                
                 <tr>
-                    <td>
-                        <img src="{{m.std.profile_pic.url}}">
-                        <p>{{m.std}}</p>
-                    </td>
-                    <td>{{m.exam_type}}</td>
-                    <td>{{m.subject}}</td>
-                    <td>{{m.mark}}</td>
+                    <td>{{ m.exam_type }}</td>
+                    <td>{{ m.subject }}</td>
+                    <td>{{ m.mark|number }}/{{ m.exam_type.out_of|bn }}</td>
+                    <td>{{ m.the_grade }}</td>
                 </tr>
-    
+                {% empty %}
+                <tr><td colspan="4" class="empty">এখনো কোনো ফল প্রকাশ হয়নি।</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-
- 
 </div>
-
-
-
-
 {% endblock content %}

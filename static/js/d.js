@@ -1,56 +1,42 @@
-const sideLinks = document.querySelectorAll('.sidebar .side-menu li a:not(.logout)');
-
-sideLinks.forEach(item => {
-    const li = item.parentElement;
-    item.addEventListener('click', () => {
-        sideLinks.forEach(i => {
-            i.parentElement.classList.remove('active');
-        })
-        li.classList.add('active');
-    })
-});
-
-const menuBar = document.querySelector('.content nav .bx.bx-menu');
+/* Student and guardian panel */
+const menuBar = document.querySelector('.content nav .bx-menu');
 const sideBar = document.querySelector('.sidebar');
+const overlay = document.querySelector('.overlay');
+const phone = window.matchMedia('(max-width: 768px)');
 
+// Desktop: the menu shrinks to icons. Phone: it slides over the page.
 menuBar.addEventListener('click', () => {
-    sideBar.classList.toggle('close');
+    if (phone.matches) document.body.classList.toggle('menu-open');
+    else sideBar.classList.toggle('close');
+});
+overlay.addEventListener('click', () => document.body.classList.remove('menu-open'));
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') document.body.classList.remove('menu-open');
+});
+phone.addEventListener('change', () => {
+    document.body.classList.remove('menu-open');
+    sideBar.classList.remove('close');
 });
 
-const searchBtn = document.querySelector('.content nav form .form-input button');
-const searchBtnIcon = document.querySelector('.content nav form .form-input button .bx');
+// The search box on top searches the list on this page
 const searchForm = document.querySelector('.content nav form');
-
-searchBtn.addEventListener('click', function (e) {
-    if (window.innerWidth < 576) {
-        e.preventDefault;
-        searchForm.classList.toggle('show');
-        if (searchForm.classList.contains('show')) {
-            searchBtnIcon.classList.replace('bx-search', 'bx-x');
-        } else {
-            searchBtnIcon.classList.replace('bx-x', 'bx-search');
+if (searchForm) {
+    const input = searchForm.querySelector('input');
+    if (!document.querySelector('.orders tbody tr, .my_msg > *')) searchForm.style.visibility = 'hidden';
+    input.addEventListener('input', () => filterRows(document.querySelector('main'), input.value));
+    searchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (window.innerWidth <= 576) {
+            searchForm.classList.toggle('show');
+            if (searchForm.classList.contains('show')) input.focus();
         }
-    }
-});
-
-window.addEventListener('resize', () => {
-    if (window.innerWidth < 768) {
-        sideBar.classList.add('close');
-    } else {
-        sideBar.classList.remove('close');
-    }
-    if (window.innerWidth > 576) {
-        searchBtnIcon.classList.replace('bx-x', 'bx-search');
-        searchForm.classList.remove('show');
-    }
-});
+    });
+}
 
 const toggler = document.getElementById('theme-toggle');
-
-toggler.addEventListener('change', function () {
-    if (this.checked) {
-        document.body.classList.add('dark');
-    } else {
-        document.body.classList.remove('dark');
-    }
+toggler.checked = darkMemory.get();
+document.body.classList.toggle('dark', toggler.checked);
+toggler.addEventListener('change', () => {
+    document.body.classList.toggle('dark', toggler.checked);
+    darkMemory.set(toggler.checked);
 });

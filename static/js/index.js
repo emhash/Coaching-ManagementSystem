@@ -1,33 +1,23 @@
-const sideMenu = document.querySelector('aside');
-const menuBtn = document.getElementById('menu-btn');
-const closeBtn = document.getElementById('close-btn');
+/* Teacher panel */
+const menuButton = document.getElementById('menu-btn');
+const setMenu = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    menuButton.setAttribute('aria-expanded', open);
+};
+menuButton.addEventListener('click', () => setMenu(true));
+document.getElementById('close-btn').addEventListener('click', () => setMenu(false));
+document.querySelector('.overlay').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
 
-const darkMode = document.querySelector('.dark-mode');
-
-menuBtn.addEventListener('click', () => {
-    sideMenu.style.display = 'block';
-});
-
-closeBtn.addEventListener('click', () => {
-    sideMenu.style.display = 'none';
-});
-
-darkMode.addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode-variables');
-    darkMode.querySelector('span:nth-child(1)').classList.toggle('active');
-    darkMode.querySelector('span:nth-child(2)').classList.toggle('active');
-})
-
-
-Orders.forEach(order => {
-    const tr = document.createElement('tr');
-    const trContent = `
-        <td>${order.productName}</td>
-        <td>${order.productNumber}</td>
-        <td>${order.paymentStatus}</td>
-        <td class="${order.status === 'Declined' ? 'danger' : order.status === 'Pending' ? 'warning' : 'primary'}">${order.status}</td>
-        <td class="primary">Details</td>
-    `;
-    tr.innerHTML = trContent;
-    document.querySelector('table tbody').appendChild(tr);
+const darkButton = document.querySelector('.dark-mode');
+const setDark = (on) => {
+    document.body.classList.toggle('dark-mode-variables', on);
+    darkButton.querySelector('span:nth-child(1)').classList.toggle('active', !on);
+    darkButton.querySelector('span:nth-child(2)').classList.toggle('active', on);
+};
+setDark(darkMemory.get());
+darkButton.addEventListener('click', () => {
+    const on = !document.body.classList.contains('dark-mode-variables');
+    setDark(on);
+    darkMemory.set(on);
 });

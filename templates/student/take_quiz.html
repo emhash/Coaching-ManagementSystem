@@ -1,0 +1,28 @@
+{% extends 'student/dash_base.html' %}
+{% block content %}
+{% if not attempt %}
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title=quiz.name %}
+        <p style="font-size:17px">{{ quiz.questions|length|bn }}টি প্রশ্ন, সময় {{ quiz.duration|bn }} মিনিট, মোট {{ quiz.total_marks|bn }} নম্বর।</p>
+        <br>
+        <p>শুরু করলে সময় গোনা শুরু হবে, আর থামানো যাবে না। একবারই অংশ নেওয়া যায়।</p>
+        <form method="post">{% csrf_token %}<button class="edit-button" name="start" value="1" type="submit">কুইজ শুরু করো</button></form>
+    </div>
+</div>
+{% else %}
+<form method="post" data-seconds="{{ seconds }}">
+    {% csrf_token %}
+    <div class="quiz-timer" role="timer"><span>সময় বাকি</span><b></b></div>
+    <div class="bottom-data"><div class="orders">
+        {% for q in quiz.questions %}
+        <fieldset class="question">
+            <legend>{{ forloop.counter|bn }}. {{ q.ques_name }}</legend>
+            {% for a in q.question.all %}<label class="option"><input type="radio" name="q_{{ q.pk }}" value="{{ a.pk }}"> {{ a.answer }}</label>{% endfor %}
+        </fieldset>
+        {% endfor %}
+        <button class="edit-button" type="submit">জমা দাও</button>
+    </div></div>
+</form>
+{% endif %}
+{% endblock content %}

@@ -1,0 +1,23 @@
+{% extends 'student/dash_base.html' %}
+{% block content %}
+<div class="header"><div class="left"><h1>সন্তানদের খবর</h1></div></div>
+{% for row in children %}{% with child=row.child %}
+<div class="bottom-data">
+    <div class="orders">
+        {% include "components/box_header.html" with title=child.s_name %}
+        <p>{{ child.class_subjects }}, {{ child.batch|default:"ব্যাচ ঠিক হয়নি" }}, আইডি {{ child.s_id }}</p>
+        <br>
+        <div class="figures">
+            <div>এ মাসে উপস্থিতি<b>{% if row.attendance.percent is None %}–{% else %}{{ row.attendance.percent|bn }}%{% endif %}</b></div>
+            <div>বেতন বাকি<b>{{ row.due|money }}</b></div>
+        </div>
+        {% for n in row.notice %}<p style="margin-top:12px"><i class='bx bxs-bell' style="font-size:1rem"></i> {{ n.notice }} ({{ n.teacher }})</p>{% endfor %}
+        <br>
+        {% include "student/cards.html" %}
+    </div>
+</div>
+{% endwith %}
+{% empty %}
+<p class="empty">এখনো কোনো সন্তান যুক্ত নেই, অথবা ভর্তির অনুমোদন বাকি। অফিসে শিক্ষার্থীর আইডি জানান।</p>
+{% endfor %}
+{% endblock content %}

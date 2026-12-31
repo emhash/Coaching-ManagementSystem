@@ -1,0 +1,13 @@
+<div class="my_msg">
+{% for m in all_message %}
+    <a href="{% url "seen_message" m.id %}">
+        <div class="{% if m.visited %}the_box_v{% else %}the_box_uv{% endif %}">
+            <span class="material-icons-sharp"><i class='bx bxs-message-alt-dots{% if not m.visited %} bx-tada{% endif %}'></i></span>
+            <span class="grow">{{ m.headline }}</span>
+            {% if m.visited %}<i class='bx bx-check-double'></i>{% else %}<span class="sign">NEW</span>{% endif %}
+        </div>
+    </a>
+{% empty %}
+    <p class="empty">এখনো কোনো বার্তা নেই।</p>
+{% endfor %}
+</div>

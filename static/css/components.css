@@ -1,0 +1,168 @@
+/* Shared by the student, guardian and teacher panels. Loaded after d.css or tdash.css. */
+
+/* ---------- Forms ---------- */
+.input-field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.7rem;
+    border: 1px dashed rgb(4, 124, 0);
+    border-radius: 0px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: #06376e;
+    background-color: #fff;
+}
+textarea.input-field { resize: vertical; }
+.field { margin-bottom: 1rem; }
+.field > label { display: block; margin-bottom: 0.3rem; font-size: 1rem; }
+.field small { display: block; margin-top: 0.2rem; }
+.field-error, .errorlist { color: #c4002f; list-style: none; font-size: 0.95rem; }
+.check-line { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; }
+.check-line input, .choices input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: #388e3c; }
+.django-ckeditor-widget { display: block !important; }
+.rich ul, .rich ol { padding-left: 1.4rem; }
+.rich ul li { list-style: disc; }
+.rich ol li { list-style: decimal; }
+.two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0 1rem; }
+
+.edit-button {
+    display: inline-block;
+    min-height: 40px;
+    margin-top: 15px;
+    background-color: #2e7d32;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: background-color 0.3s ease;
+}
+.edit-button:hover { background-color: #1b5e20; }
+.edit-button.red { background-color: #c62828; }
+.edit-button.red:hover { background-color: #8e0000; }
+td .edit-button { margin-top: 0; }
+:focus-visible { outline: 3px solid #1976d2; outline-offset: 2px; }
+
+/* ---------- Messages ---------- */
+.message-box {
+    border: 1px dashed rgba(233, 56, 218, 0.815);
+    background-color: #dcf1d9;
+    color: #1a3a16;
+    padding: 12px 44px 12px 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    position: relative;
+}
+.message-box.error { background-color: #fde0e0; color: #7a0000; }
+.close-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #333;
+}
+.the_box_uv, .the_box_v {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    color: #20242f;
+    font-size: 16px;
+}
+.the_box_v { background-color: rgba(15, 122, 255, 0.12); color: inherit; }
+.the_box_uv .grow, .the_box_v .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.material-icons-sharp { font-size: 20px; }
+.sign, .sign a { color: #fff; }
+.sign { background-color: #c9360f; padding: 5px 10px; border-radius: 5px; font-weight: bold; white-space: nowrap; }
+.empty { padding: 24px 8px; text-align: center; font-size: 1.1rem; }
+
+/* ---------- Status labels ---------- */
+.status-tag { display: inline-block; padding: 3px 12px; border-radius: 20px; color: #fff; font-size: 14px; white-space: nowrap; background: #5b6275; }
+.status-tag.completed, .status-tag.present, .status-tag.approved { background: #2e7d32; }
+.status-tag.pending, .status-tag.late { background: #9a5b00; }
+.status-tag.late.fee, .status-tag.absent, .status-tag.rejected { background: #c62828; }
+
+/* ---------- Radio choices: attendance and stars ---------- */
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices > div { display: contents; }
+.choices label { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 4px 12px; border: 1px solid #9aa7bd; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+.choices label:has(:checked) { background: #d7efd8; border-color: #2e7d32; color: #10380f; }
+.stars { display: inline-flex; flex-direction: row-reverse; border: 0; }
+.stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.stars label { padding: 2px 4px; font-size: 38px; line-height: 1; color: #9aa7bd; cursor: pointer; }
+.stars label:hover, .stars label:hover ~ label, .stars input:checked ~ label { color: #e59400; }
+.stars input:focus-visible + label { outline: 3px solid #1976d2; }
+
+/* ---------- Figures and print papers ---------- */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.figures > div { padding: 12px 16px; border-radius: 12px; background: rgba(25, 118, 210, 0.1); }
+.figures b { display: block; font-size: 1.6rem; }
+.pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; font-size: 16px; }
+.pairs dd { font-weight: 700; overflow-wrap: anywhere; }
+.paper-title { text-align: center; margin-bottom: 16px; }
+.id-card { width: 330px; max-width: 100%; margin: 0 auto; border: 2px solid #1976d2; border-radius: 14px; overflow: hidden; background: #fff; color: #20242f; }
+.id-card .top { padding: 12px; background: #1976d2; color: #fff; text-align: center; }
+.id-card .middle { padding: 16px; }
+.id-card .middle > img { display: block; width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%; object-fit: cover; }
+.id-card .middle h2 { margin-bottom: 10px; text-align: center; }
+.id-card .bottom { padding: 8px 12px; background: #e7f1fc; text-align: center; font-size: 14px; }
+
+/* ---------- Quiz ---------- */
+.quiz-timer { position: sticky; top: 64px; z-index: 5; display: flex; justify-content: space-between; padding: 10px 16px; margin-bottom: 16px; border-radius: 10px; background: #1565c0; color: #fff; font-size: 18px; font-weight: 700; }
+.quiz-timer.ending { background: #c62828; }
+.question { padding: 14px 0; border: 0; }
+.question + .question { border-top: 1px solid #b7c6dd; }
+.question legend { float: left; width: 100%; margin-bottom: 8px; font-size: 18px; font-weight: 700; }
+.question .option { clear: both; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 8px; font-size: 16px; }
+label.option { cursor: pointer; }
+label.option:hover { background: rgba(25, 118, 210, 0.12); }
+.option input { width: 1.2rem; height: 1.2rem; flex: none; }
+.option.right { background: #d7efd8; color: #10380f; font-weight: 700; }
+.option.wrong { background: #fde0e0; color: #7a0000; }
+
+/* ---------- Tables ---------- */
+.table-search { width: 100%; margin-bottom: 14px; }
+.header .bx-search { cursor: pointer; padding: 8px; font-size: 1.5rem; }
+.content main .bottom-data .orders .header, .bottom-data .orders .header { flex-wrap: nowrap; }
+.bottom-data .orders .header h3 { margin-right: auto; }
+th.right, td.right { text-align: right; }
+
+/* On a phone every row becomes a labelled block. panel.js writes the labels from the table head. */
+@media screen and (max-width: 700px) {
+    .bottom-data .orders table.stacked, .stacked tbody, .stacked tr { display: block; width: 100%; min-width: 0; }
+    .bottom-data .orders .stacked thead { display: none; }
+    .stacked tbody tr { padding: 10px 0; }
+    .stacked tbody tr + tr { border-top: 1px solid #9fb0cc; }
+    .bottom-data .orders .stacked tbody td, .bottom-data .orders .stacked tbody td:first-child {
+        display: flex; justify-content: space-between; align-items: center; gap: 14px;
+        padding: 6px 2px !important; border: 0; text-align: right; font-size: 16px; overflow-wrap: anywhere;
+    }
+    .stacked tbody td::before { content: attr(data-label); flex: none; max-width: 45%; font-weight: 700; text-align: left; opacity: 0.75; }
+    .bottom-data .orders .stacked tbody td[data-label=""], .bottom-data .orders .stacked tbody td[colspan] { display: block; text-align: left; }
+    .stacked tbody td .input-field { max-width: 130px; }
+    .bottom-data .orders .stacked tbody td:has(.choices) { display: block; }
+    .stacked tbody td:has(.choices)::before { display: block; margin-bottom: 4px; }
+    .choices { flex-wrap: nowrap; }
+    .choices label { flex: 1; justify-content: center; padding: 4px 6px; }
+}
+
+@media print {
+    aside, .sidebar, .right-section, .content nav, .no-print, .message-box { display: none !important; }
+    .content { width: 100% !important; left: 0 !important; }
+    .container { display: block !important; }
+    body { background: #fff !important; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -11,9 +11,14 @@ html {
   
   body {
     background-color: #007fb1;
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px;
     font-size: 16px;
     font-family: bangali,"Source Sans Pro", sans-serif;
     font-weight: 400;
@@ -21,10 +26,6 @@ html {
   }
   
   form {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
     display: block;
     width: 100%;
     max-width: 450px;
@@ -149,8 +150,7 @@ html {
     transition: transform 0.2s ease-out, opacity 0.2s linear;
   }
   form .inputGroup1.focusWithText .helper {
-    transform: translate(1em, 1.55em) scale(0.6);
-    opacity: 1;
+    opacity: 0;
   }
   form .inputGroup2 input[type=password] {
     padding: 0.4em 1em 0.5em;
@@ -204,4 +204,16 @@ html {
   }
   form .inputGroup2 #showPasswordToggle input:disabled ~ .indicator:after {
     visibility: hidden;
+  }
+
+  .login-error { color: #c4002f; margin-bottom: 1em; line-height: 1.5; }
+  .login-links { margin-top: 1.4em; text-align: center; line-height: 2; }
+  .login-links a { color: #217093; }
+
+  @media (max-width: 480px), (max-height: 700px) {
+    form .svgContainer { width: 130px; height: 130px; }
+    form .inputGroup { margin-bottom: 1.2em; }
+    form label { font-size: 1.1em; }
+    form input[type=text], form input[type=password], form button { height: 56px; font-size: 1.25em; }
+    form .inputGroup1 .helper1 { font-size: 1.25em; }
   }
